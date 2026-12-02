@@ -1,8 +1,12 @@
+import Header from './components/Header.jsx'
+import ProviderSearch from './components/ProviderSearch.jsx';
+
 function App() {
   return (
-    <div>
-      <h2>Hello, LaunchCode!</h2>
-    </div>
+    <>
+      <Header/>
+      <ProviderSearch/>
+    </>
   );
 }
 
