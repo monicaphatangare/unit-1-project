@@ -1,3 +1,4 @@
+
 const providers = [
     {
         id: 1,
@@ -7,7 +8,25 @@ const providers = [
         email: "merry@example.com",
         linkedIn: "https://www.linkedin.com/",
         teach: "Python, SQL",
-        learn: "Java, JavaScript"
+        learn: "Java, JavaScript",
+        timeZone: "America/Chicago",
+        availability: [
+            {
+                day: "Monday",
+                startTime: "17:00",
+                endTime: "19:00"
+            },
+            {
+                day: "Wednesday",
+                startTime: "18:00",
+                endTime: "20:00"
+            },
+            {
+                day: "Saturday",
+                startTime: "10:00",
+                endTime: "12:00"
+            }
+        ]
     },
     {
         id: 2,
@@ -17,7 +36,20 @@ const providers = [
         email: "john@example.com",
         linkedIn: "https://www.linkedin.com/",
         teach: "JavaScript, React",
-        learn: "Python, Spanish"
+        learn: "Python, Spanish",
+        timeZone: "America/Chicago",
+        availability: [
+            {
+                day: "Tuesday",
+                startTime: "17:00",
+                endTime: "19:00"
+            },
+            {
+                day: "Sunday",
+                startTime: "10:00",
+                endTime: "12:00"
+            }
+        ]
     },
     {
         id: 3,
@@ -27,7 +59,20 @@ const providers = [
         email: "mahendra@example.com",
         linkedIn: "https://www.linkedin.com/",
         teach: "Java, Photoshop, JavaScript",
-        learn: "React, Python"
+        learn: "React, Python",
+        timeZone: "America/Chicago",
+        availability: [
+            {
+                day: "Friday",
+                startTime: "18:00",
+                endTime: "20:00"
+            },
+            {
+                day: "Saturday",
+                startTime: "09:00",
+                endTime: "11:00"
+            }
+        ]
     },
     {
         id: 4,
@@ -37,7 +82,20 @@ const providers = [
         email: "sarah@example.com",
         linkedIn: "https://www.linkedin.com/",
         teach: "Spanish, OOPS",
-        learn: "Spring Boot, JavaScript, French"
+        learn: "Spring Boot, JavaScript, French",
+        timeZone: "America/Los_Angeles",
+        availability: [
+            {
+                day: "Monday",
+                startTime: "16:00",
+                endTime: "18:00"
+            },
+            {
+                day: "Thursday",
+                startTime: "17:00",
+                endTime: "19:00"
+            }
+        ]
     },
     {
         id: 5,
@@ -47,7 +105,9 @@ const providers = [
         email: "niraj@example.com",
         linkedIn: "https://www.linkedin.com/",
         teach: "AWS, PostgreSQL",
-        learn: "Java, Python"
+        learn: "Java, Python",
+        timeZone: "America/Chicago",
+        availability: []
     }
 ];
 

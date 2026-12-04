@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import providers from "../providers";
 import ProviderProfile from "./ProviderProfile";
+import validateSearch from "../utils/searchValidation";
 import "./ProviderSearch.css";
 
 function ProviderSearch() {
@@ -12,26 +12,41 @@ function ProviderSearch() {
     // Store selected provider information
     const [selectedProvider, setSelectedProvider] = useState(null);
 
-    // Function to search providers by teaching skills
+    // Validate search input
+    const error = validateSearch(search);
+
+    // Search providers by exact teaching skill
     function searchProviders(provider) {
-        return provider.teach.toLowerCase()
-            .includes(search.trim().toLowerCase());
+
+        // Show all providers when search is empty
+        if (search === "") {
+            return true;
+        }
+
+        // Separate teaching skills
+        const skills = provider.teach.toLowerCase().split(", ");
+
+        // Match exact skill name
+        return skills.includes(search.toLowerCase());
     }
 
-    // Filter providers
-    const filteredProviders = providers.filter(searchProviders);
+    // Filter providers only if search is valid
+    let filteredProviders = [];
 
-    // Function to open provider profile
+    if (error === "") {
+        filteredProviders = providers.filter(searchProviders);
+    }
+
+    // Open provider profile
     function viewProfile(provider) {
         setSelectedProvider(provider);
     }
 
-    // Function to close provider profile
+    // Close provider profile
     function closeProfile() {
         setSelectedProvider(null);
     }
 
-    // Return JSX
     return (
         <div className="discover-container">
 
@@ -49,11 +64,24 @@ function ProviderSearch() {
                 type="text"
                 placeholder="Search by skill..."
                 aria-label="Search by skill"
+                aria-invalid={error !== ""}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
             />
 
-            <p>{filteredProviders.length} partners found</p>
+            {/* Validation Error */}
+
+            {error !== "" && (
+                <p className="search-error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            {/* Provider Count */}
+
+            {error === "" && (
+                <p>{filteredProviders.length} partners found</p>
+            )}
 
             {/* Provider Cards */}
 
@@ -112,7 +140,7 @@ function ProviderSearch() {
 
             {/* No Results Message */}
 
-            {filteredProviders.length === 0 && (
+            {error === "" && filteredProviders.length === 0 && (
                 <p className="no-results">
                     No providers found.
                 </p>

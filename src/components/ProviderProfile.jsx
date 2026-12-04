@@ -1,4 +1,5 @@
 function ProviderProfile({ provider, onClose }) {
+
     return (
         <div className="modal-overlay">
 
@@ -8,7 +9,9 @@ function ProviderProfile({ provider, onClose }) {
                 aria-modal="true"
                 aria-labelledby="profile-title"
             >
+
                 <h2 id="profile-title">Partner Profile</h2>
+
                 <div className="provider-avatar">
                     {provider.name.charAt(0)}
                 </div>
@@ -26,21 +29,22 @@ function ProviderProfile({ provider, onClose }) {
 
                 <p>
                     <strong>Email: </strong>
-
-                    <a href={'mailto:${provider.email}'}>
+                    <a href={"mailto:" + provider.email}>
                         {provider.email}
                     </a>
                 </p>
 
                 <p>
                     <strong>LinkedIn: </strong>
-                    <a href={provider.linkedIn}
-                       target="_blank"
-                       rel="noopener norererrer"
-                       >
+                    <a
+                        href={provider.linkedIn}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         View LinkedIn Profile
                     </a>
                 </p>
+
                 <hr />
 
                 <p>
@@ -53,6 +57,35 @@ function ProviderProfile({ provider, onClose }) {
                     {provider.learn}
                 </p>
 
+                <hr />
+
+                {/* Provider Availability */}
+
+                <h3>Availability</h3>
+
+                <p>
+                    <strong>Time Zone: </strong>
+                    {provider.timeZone}
+                </p>
+
+                {provider.availability.map((slot, index) => (
+
+                    <div className="availability-slot" key={index}>
+
+                        <strong>{slot.day}: </strong>
+
+                        {slot.startTime} - {slot.endTime}
+
+                    </div>
+
+                ))}
+
+                {/* No Availability Message */}
+
+                {provider.availability.length === 0 && (
+                    <p>Availability not provided.</p>
+                )}
+
                 <button
                     className="close-button"
                     onClick={onClose}
@@ -61,6 +94,7 @@ function ProviderProfile({ provider, onClose }) {
                 </button>
 
             </div>
+
         </div>
     );
 }
