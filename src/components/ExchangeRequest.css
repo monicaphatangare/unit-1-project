@@ -1,0 +1,68 @@
+/* Exchange Request Form */
+
+.exchange-container h2 {
+    margin-top: 0;
+}
+
+.exchange-container label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Dropdown and Message */
+
+.exchange-container select,
+.exchange-container textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.exchange-container textarea {
+    resize: vertical;
+}
+
+/* Buttons */
+
+.send-button,
+.cancel-button,
+.exchange-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
+
+.cancel-button {
+    background: #666;
+}
+
+.exchange-button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+/* Messages */
+
+.exchange-error {
+    color: red;
+    font-size: 14px;
+}
+
+.exchange-success {
+    color: green;
+    background: #e8f5e9;
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 5px;
+}
