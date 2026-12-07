@@ -1,135 +1,217 @@
 import { useState } from "react";
 import providers from "../providers";
 import currentUser from "../currentUser";
-import { getRequests } from "../utils/exchangeRequest";
+import {
+    getRequests,
+    updateRequestStatus
+} from "../utils/exchangeRequest";
 import ProviderProfile from "./ProviderProfile";
+import ScheduleSession from "./ScheduleSession";
 import "./IncomingRequest.css";
 
-function IncomingRequests() {
+function IncomingRequest() {
 
-    // Store selected sender
+    // Store requests
+    const [requests, setRequests] = useState(getRequests());
+
+    // Store selected provider
     const [selectedProvider, setSelectedProvider] = useState(null);
 
-   // Get all requests
-   const requests = getRequests();
-   
-   // Filter incoming requests
-   const IncomingRequests = requests.filter(
+    // Store confirmation message
+    const [message, setMessage] = useState("");
+
+    // Get incoming requests
+    const incomingRequests = requests.filter(
         (request) => request.receiverId === currentUser.id
-   );
-
-   // Find sender information
-   function findSender(senderId) {
-    return providers.find(
-        (provider) => provider.id === senderId
     );
-   }
 
-   return (
-    <div className="incoming=container">
-        <h1>Incoming Request</h1>
+    // Get pending requests
+    const pendingRequests = incomingRequests.filter(
+        (request) => request.status === "Pending"
+    );
 
-        <p>Review request recevied from other member.</p>
-        <p>{IncomingRequests.length} requests received</p>
+    // Get accepted and rejected requests
+    const processedRequests = incomingRequests.filter(
+        (request) => request.status !== "Pending"
+    );
 
-        {/* No Incoming Request */}
+    // Accept or reject request
+    function handleRequest(requestId, status) {
 
-        {IncomingRequests.length === 0 && (
-            <p>You have no incoming requests.</p>
-        )}
+        const updated = updateRequestStatus(
+            requestId,
+            currentUser.id,
+            status
+        );
 
-        {/* Incoming Request Cards */}
-        <div className="request-grid">
-            {IncomingRequests.map((request) => {
-                const sender = findSender(request.senderId);
+        if (updated) {
+            setRequests(getRequests());
 
-                return (
-                    <div className="request-card" key={request.id}>
+            setMessage(
+                "Request " + status.toLowerCase() + " successfully."
+            );
+        } else {
+            setRequests(getRequests());
+            setMessage("Unable to update request.");
+        }
+    }
 
-                        {/* Sender Avatar*/}
+    // Display request card
+    function displayRequest(request) {
 
-                        {sender && sender.profilePicture ? (
-                            <img className="sender-picture" 
-                            src="{sender.profilePicture}" 
-                            alt="{sender.name}" 
-                            />
-                        ) : (
-                            <div className="provider-avatar">
-                                {sender ? sender.name.charAt(0) : "?"}
-                            </div>    
-                        )}
+        const sender = providers.find(
+            (provider) => provider.id === request.senderId
+        );
 
-                        {/* Sender Name */}
+        return (
+            <div className="request-card" key={request.id}>
 
-                        <h2>
+                {/* Sender Information */}
 
-                        {/* Teaching Skill */}
-
-                        </h2>
-
-                        <p>
-                            <strong> Offering to Teach: </strong>
-                            {request.skillToTeach || "None"}
-                        </p>
-
-                        {/* Learning Skill */} 
-
-                        <p>
-                           <strong>Whats to Learn: </strong>
-                           {request.skillToLearn}
-                        </p>
-
-                        {/* Optional Message */}
-                        {request.message && (
-                            <p>
-                                <strong>Message: </strong>
-                                {request.message}
-                            </p>
-                        )}
-
-                        {/* Creation Date */}
-
-                        <p>
-                            <strong>Date: </strong>
-                            {new Date(request.createdDate).toLocaleDateString()}
-                        </p>
-
-                        {/* Request Status */}
-
-                        <p>
-                            <strong>Status: </strong>
-                            <span className={
-                                request.status === "Pending" ? "pending-status" : ""
-                            }>
-                                {request.status}
-                            </span>
-                        </p>
-
-                        {/* View Sender Profile */}
-
-                        {sender && (
-                            <button
-                                className="profile-button"
-                                onClick={() => setSelectedProvider(sender)}>
-                                    View Profile
-                                </button>
-                        )}
-
-                        
+                {sender && sender.profilePicture ? (
+                    <img
+                        className="sender-picture"
+                        src={sender.profilePicture}
+                        alt={sender.name}
+                    />
+                ) : (
+                    <div className="provider-avatar">
+                        {sender ? sender.name.charAt(0) : "?"}
                     </div>
-                );
-            })}
-        </div>
-        {/* Display Sender Profile */}
+                )}
 
-        {selectedProvider !== null && (
-            <ProviderProfile 
-                provider={selectedProvider}
-                onClose={() => setSelectedProvider(null)}
+                <h2>
+                    {sender ? sender.name : "Unknown member"}
+                </h2>
+
+                <p>
+                    <strong>Offering to Teach: </strong>
+                    {request.skillToTeach || "None"}
+                </p>
+
+                <p>
+                    <strong>Wants to Learn: </strong>
+                    {request.skillToLearn}
+                </p>
+
+                {request.message && (
+                    <p>
+                        <strong>Message: </strong>
+                        {request.message}
+                    </p>
+                )}
+
+                <p>
+                    <strong>Date: </strong>
+                    {new Date(request.createdDate).toLocaleDateString()}
+                </p>
+
+                <p>
+                    <strong>Status: </strong>
+
+                    <span className={request.status.toLowerCase()}>
+                        {request.status}
+                    </span>
+                </p>
+
+                {/* View Profile */}
+
+                {sender && (
+                    <button
+                        className="profile-button"
+                        onClick={() => setSelectedProvider(sender)}
+                    >
+                        View Profile
+                    </button>
+                )}
+
+                {/* Accept and Reject Buttons */}
+
+                {request.status === "Pending" && (
+                    <div className="request-actions">
+
+                        <button
+                            className="accept-button"
+                            onClick={() =>
+                                handleRequest(request.id, "Accepted")
+                            }
+                        >
+                            Accept
+                        </button>
+
+                        <button
+                            className="reject-button"
+                            onClick={() =>
+                                handleRequest(request.id, "Rejected")
+                            }
+                        >
+                            Reject
+                        </button>
+
+                    </div>
+                )}
+
+                {/* Schedule Accepted Request */}
+
+                {request.status === "Accepted" && (
+                    <ScheduleSession
+                        request={request}
+                        onUpdate={() => setRequests(getRequests())}
+                    />
+                )}
+
+            </div>
+        );
+    }
+
+    return (
+        <div className="incoming-container">
+
+            <h1>Incoming Requests</h1>
+
+            {message && (
+                <p role="status">{message}</p>
+            )}
+
+            {incomingRequests.length === 0 && (
+                <p>You have no incoming requests.</p>
+            )}
+
+            <h2>Pending Requests ({pendingRequests.length})</h2>
+
+            {pendingRequests.length === 0 && (
+                <p>No pending requests.</p>
+            )}
+
+            <div className="request-grid">
+
+                {pendingRequests.map(displayRequest)}
+
+            </div>
+
+            <h2>Processed Requests ({processedRequests.length})</h2>
+
+            {processedRequests.length === 0 && (
+                <p>No processed requests.</p>
+            )}
+
+            <div className="request-grid">
+
+                {processedRequests.map(displayRequest)}
+
+            </div>
+
+            {/* Sender Profile */}
+
+            {selectedProvider !== null && (
+                <ProviderProfile
+                    provider={selectedProvider}
+                    onClose={() => setSelectedProvider(null)}
                 />
-        )}
-    </div>
-   );
+            )}
 
+        </div>
+    );
 }
-export default IncomingRequests;
+
+export default IncomingRequest;

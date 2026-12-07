@@ -23,10 +23,9 @@
     border: 1px solid #ddd;
     border-radius: 8px;
     padding: 20px;
-    overflow-wrap: anywhere;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
-/* Profile Picture */ 
 
 .sender-picture {
     width: 55px;
@@ -35,31 +34,66 @@
     object-fit: cover;
 }
 
-/* Pending Status */
+/* Request Status */
 
-.pending-status {
-    color: #856404;
-    background: #fff3cd;
-    padding: 5px 10px;
-    border-radius: 5px;
+.pending {
+    color: #b7791f;
+    font-weight: bold;
 }
 
-/* Navigation */
+.accepted {
+    color: green;
+    font-weight: bold;
+}
 
-.page-navigation {
+.rejected {
+    color: red;
+    font-weight: bold;
+}
+
+/* Buttons */
+
+.request-actions,
+.schedule-form {
     display: flex;
-    justify-content: center;
     gap: 10px;
-    padding: 15px;
+    margin-top: 10px;
+    flex-wrap: wrap;
 }
 
-.page-navigation button {
-    padding: 12px;
-    background: #2563eb;
+.accept-button,
+.reject-button,
+.schedule-button {
+    flex: 1;
+    padding: 10px;
     color: white;
     border: none;
     border-radius: 5px;
     cursor: pointer;
+}
+
+.accept-button {
+    background: green;
+}
+
+.reject-button {
+    background: #dc2626;
+}
+
+.schedule-button {
+    background: #2563eb;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.schedule-form label,
+.schedule-form input {
+    width: 100%;
+}
+
+.schedule-form input {
+    padding: 10px;
+    margin-top: 10px;
 }
 
 /* Tablet */
@@ -75,9 +109,5 @@
 @media (max-width: 600px) {
     .request-grid {
         grid-template-columns: 1fr;
-    }
-
-    .page-navigation {
-        flex-direction: column;
     }
 }
