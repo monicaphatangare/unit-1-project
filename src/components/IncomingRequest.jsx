@@ -6,7 +6,6 @@ import {
     updateRequestStatus
 } from "../utils/exchangeRequest";
 import ProviderProfile from "./ProviderProfile";
-import ScheduleSession from "./ScheduleSession";
 import "./IncomingRequest.css";
 
 function IncomingRequest() {
@@ -20,17 +19,17 @@ function IncomingRequest() {
     // Store confirmation message
     const [message, setMessage] = useState("");
 
-    // Get incoming requests
+    // Filter incoming requests
     const incomingRequests = requests.filter(
         (request) => request.receiverId === currentUser.id
     );
 
-    // Get pending requests
+    // Filter pending requests
     const pendingRequests = incomingRequests.filter(
         (request) => request.status === "Pending"
     );
 
-    // Get accepted and rejected requests
+    // Filter processed requests
     const processedRequests = incomingRequests.filter(
         (request) => request.status !== "Pending"
     );
@@ -45,12 +44,15 @@ function IncomingRequest() {
         );
 
         if (updated) {
+
             setRequests(getRequests());
 
             setMessage(
                 "Request " + status.toLowerCase() + " successfully."
             );
+
         } else {
+
             setRequests(getRequests());
             setMessage("Unable to update request.");
         }
@@ -66,7 +68,7 @@ function IncomingRequest() {
         return (
             <div className="request-card" key={request.id}>
 
-                {/* Sender Information */}
+                {/* Sender Avatar */}
 
                 {sender && sender.profilePicture ? (
                     <img
@@ -79,6 +81,8 @@ function IncomingRequest() {
                         {sender ? sender.name.charAt(0) : "?"}
                     </div>
                 )}
+
+                {/* Sender Name */}
 
                 <h2>
                     {sender ? sender.name : "Unknown member"}
@@ -128,6 +132,7 @@ function IncomingRequest() {
                 {/* Accept and Reject Buttons */}
 
                 {request.status === "Pending" && (
+
                     <div className="request-actions">
 
                         <button
@@ -149,15 +154,7 @@ function IncomingRequest() {
                         </button>
 
                     </div>
-                )}
 
-                {/* Schedule Accepted Request */}
-
-                {request.status === "Accepted" && (
-                    <ScheduleSession
-                        request={request}
-                        onUpdate={() => setRequests(getRequests())}
-                    />
                 )}
 
             </div>
@@ -169,13 +166,13 @@ function IncomingRequest() {
 
             <h1>Incoming Requests</h1>
 
-            {message && (
-                <p role="status">{message}</p>
-            )}
+            {message && <p role="status">{message}</p>}
 
             {incomingRequests.length === 0 && (
                 <p>You have no incoming requests.</p>
             )}
+
+            {/* Pending Requests */}
 
             <h2>Pending Requests ({pendingRequests.length})</h2>
 
@@ -184,10 +181,10 @@ function IncomingRequest() {
             )}
 
             <div className="request-grid">
-
                 {pendingRequests.map(displayRequest)}
-
             </div>
+
+            {/* Processed Requests */}
 
             <h2>Processed Requests ({processedRequests.length})</h2>
 
@@ -196,9 +193,7 @@ function IncomingRequest() {
             )}
 
             <div className="request-grid">
-
                 {processedRequests.map(displayRequest)}
-
             </div>
 
             {/* Sender Profile */}
