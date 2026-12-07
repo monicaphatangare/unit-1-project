@@ -1,86 +1,217 @@
 import { useState } from "react";
 import currentUser from "../currentUser";
-import { scheduleSession } from "../utils/exchangeRequest";
+import { saveSession } from "../utils/sessionStorage";
+import "./ScheduleSession.css";
 
-function ScheduleSession({ request, onUpdate }) {
+function ScheduleSession({ request }) {
 
     const [showForm, setShowForm] = useState(false);
-    const [sessionDate, setSessionDate] = useState("");
+    const [date, setDate] = useState("");
+    const [time, setTime] = useState("");
+    const [duration, setDuration] = useState("");
+    const [description, setDescription] = useState("");
     const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
 
-    // Save learning session
-    function handleSchedule() {
+    // Schedule learning session
+    function handleSchedule(event) {
 
-        if (sessionDate === "") {
-            setMessage("Please select a date and time.");
+        event.preventDefault();
+
+        setError("");
+        setMessage("");
+
+        // Only accepted requests can be scheduled
+        if (request.status !== "Accepted") {
+            setError("Only accepted requests can be scheduled.");
             return;
         }
 
-        const saved = scheduleSession(
-            request.id,
-            currentUser.id,
-            sessionDate
-        );
+        // Validate required fields
+        if (date === "" || time === "" || duration === "") {
+            setError("Please select date, time and duration.");
+            return;
+        }
 
-        if (saved) {
-            setMessage("Session scheduled successfully.");
-            setShowForm(false);
-            onUpdate();
-        } else {
-            setMessage("Unable to schedule. Select a future date and time.");
+        // Prevent past date and time
+        if (new Date(date + "T" + time) <= new Date()) {
+            setError("Please select a future date and time.");
+            return;
+        }
+
+        // Create session
+        const session = {
+            id: Date.now(),
+            exchangeRequestId: request.id,
+            teacherId: request.receiverId,
+            learnerId: request.senderId,
+            skill: request.skillToLearn,
+            date: date,
+            time: time,
+            duration: Number(duration),
+            description: description,
+            status: "Scheduled"
+        };
+
+        // Save session in LocalStorage
+        try {
+
+            const saved = saveSession(session, currentUser.id);
+
+            if (saved) {
+                setMessage("Session created successfully!");
+                setShowForm(false);
+
+                setDate("");
+                setTime("");
+                setDuration("");
+                setDescription("");
+            } else {
+                setError("Unable to schedule session.");
+            }
+
+        } catch {
+            setError("Unable to save session.");
         }
     }
 
     return (
         <div>
 
-            {request.sessionDate && (
-                <p>
-                    <strong>Scheduled Session: </strong>
-                    {new Date(request.sessionDate).toLocaleString()}
-                </p>
+            {/* Schedule Session Button */}
+
+            {request.status === "Accepted" && !showForm && (
+                <button
+                    className="schedule-button"
+                    onClick={() => {
+                        setShowForm(true);
+                        setMessage("");
+                        setError("");
+                    }}
+                >
+                    Schedule Session
+                </button>
             )}
 
-            <button
-                className="schedule-button"
-                onClick={() => setShowForm(true)}
-            >
-                Schedule Session
-            </button>
+            {/* Schedule Session Form */}
 
             {showForm && (
-                <div className="schedule-form">
 
-                    <label>
-                        Select Date and Time
+                <form
+                    className="session-form"
+                    onSubmit={handleSchedule}
+                >
 
-                        <input
-                            type="datetime-local"
-                            value={sessionDate}
-                            onChange={(event) =>
-                                setSessionDate(event.target.value)
-                            }
-                        />
+                    <h3>Schedule Learning Session</h3>
+
+                    {/* Fixed Learning Skill */}
+
+                    <p>
+                        <strong>Skill: </strong>
+                        {request.skillToLearn}
+                    </p>
+
+                    {/* Session Date */}
+
+                    <label htmlFor="session-date">Session Date</label>
+
+                    <input
+                        id="session-date"
+                        type="date"
+                        value={date}
+                        onChange={(event) =>
+                            setDate(event.target.value)
+                        }
+                        required
+                    />
+
+                    {/* Start Time */}
+
+                    <label htmlFor="session-time">Start Time</label>
+
+                    <input
+                        id="session-time"
+                        type="time"
+                        value={time}
+                        onChange={(event) =>
+                            setTime(event.target.value)
+                        }
+                        required
+                    />
+
+                    {/* Duration */}
+
+                    <label htmlFor="session-duration">Duration</label>
+
+                    <select
+                        id="session-duration"
+                        value={duration}
+                        onChange={(event) =>
+                            setDuration(event.target.value)
+                        }
+                        required
+                    >
+                        <option value="">Select Duration</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">1 Hour</option>
+                        <option value="90">1.5 Hours</option>
+                        <option value="120">2 Hours</option>
+                    </select>
+
+                    {/* Optional Description */}
+
+                    <label htmlFor="session-description">
+                        Description (Optional)
                     </label>
 
-                    <button
-                        className="accept-button"
-                        onClick={handleSchedule}
-                    >
-                        Save Session
-                    </button>
+                    <textarea
+                        id="session-description"
+                        rows="4"
+                        placeholder="Enter meeting link, message, phone number or additional instructions..."
+                        value={description}
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                        }
+                    />
+
+                    {/* Error Message */}
+
+                    {error && (
+                        <p className="session-error">
+                            {error}
+                        </p>
+                    )}
+
+                    {/* Confirm Button */}
 
                     <button
-                        className="reject-button"
+                        type="submit"
+                        className="schedule-button"
+                    >
+                        Confirm Session
+                    </button>
+
+                    {/* Cancel Button */}
+
+                    <button
+                        type="button"
+                        className="cancel-button"
                         onClick={() => setShowForm(false)}
                     >
                         Cancel
                     </button>
 
-                </div>
+                </form>
+
             )}
 
-            {message && <p role="status">{message}</p>}
+            {/* Success Message */}
+
+            {message && (
+                <p className="session-success" role="status">
+                    {message}
+                </p>
+            )}
 
         </div>
     );
