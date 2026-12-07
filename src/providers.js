@@ -35,7 +35,7 @@ const providers = [
         location: "Dallas, TX",
         email: "john@example.com",
         linkedIn: "https://www.linkedin.com/",
-        teach: "JavaScript, React",
+        teach: "JavaScript, React, .net",
         learn: "Python, Spanish",
         timeZone: "America/Chicago",
         availability: [
