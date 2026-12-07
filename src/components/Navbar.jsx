@@ -7,6 +7,7 @@ function Navbar(){
             <NavLink to="/" end>Discover Partners</NavLink>
             <NavLink to="/incoming-requests">incoming Requests</NavLink>
             <NavLink to="/sent-requests">Sent Requests</NavLink>
+            <NavLink to="/scheduled-sessions">Scheduled Sessions</NavLink>
         </nav>
     );
 }
