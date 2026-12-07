@@ -1,11 +1,28 @@
-import Header from './components/Header.jsx'
+import { Routes, Route} from "react-router-dom";
+import Header from './components/Header';
+import Navbar from "./components/Navbar";
 import ProviderSearch from './components/ProviderSearch.jsx';
+import IncomingRequests from './components/IncomingRequest';
 
 function App() {
+
   return (
     <>
-      <Header/>
-      <ProviderSearch/>
+      <Header />
+      <Navbar />
+      <Routes>
+        
+        <Route
+          path="/"
+          element={<ProviderSearch/>}
+        />
+        
+        <Route
+          path="/incoming-requests"
+          element={<IncomingRequests/>}
+        />
+
+      </Routes>
     </>
   );
 }
