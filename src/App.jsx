@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import ProviderSearch from "./components/ProviderSearch";
 import IncomingRequest from "./components/IncomingRequest";
 import SentRequests from "./components/SentRequests";
+import ScheduledSessions from "./components/ScheduledSessions";
 
 function App() {
 
@@ -28,6 +29,11 @@ function App() {
                 <Route
                     path="/sent-requests"
                     element={<SentRequests />}
+                />
+
+                <Route
+                    path="/scheduled-sessions"
+                    element={<ScheduledSessions />}
                 />
 
             </Routes>
