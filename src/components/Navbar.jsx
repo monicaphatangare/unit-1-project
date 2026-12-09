@@ -18,6 +18,10 @@ function Navbar() {
                 Sent Requests
             </NavLink>
 
+            <NavLink to="/scheduled-sessions">
+                Scheduled Sessions
+            </NavLink>
+
         </nav>
     );
 }
