@@ -1,14 +1,20 @@
+/* Container */
+
 .sessions-container {
     max-width: 1200px;
     margin: auto;
     padding: 20px;
 }
 
+/* Session Grid */
+
 .session-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
+
+/* Session Card */
 
 .session-card {
     display: flex;
@@ -21,9 +27,59 @@
     overflow-wrap: anywhere;
 }
 
-.scheduled-status {
+/* Session Status */
+
+.scheduled,
+.completed,
+.session-success {
     color: green;
     font-weight: bold;
+}
+
+.cancelled,
+.session-error {
+    color: red;
+}
+
+/* Buttons */
+
+.session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.reschedule-button,
+.cancel-session-button,
+.keep-session-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.reschedule-button {
+    background: #2563eb;
+}
+
+.cancel-session-button {
+    background: #dc2626;
+}
+
+.keep-session-button {
+    background: #666;
+}
+
+.session-actions button {
+    flex: 1;
+}
+
+.session-actions button:hover,
+.profile-modal button:hover {
+    opacity: 0.85;
 }
 
 /* Tablet */
@@ -39,5 +95,9 @@
 @media (max-width: 600px) {
     .session-grid {
         grid-template-columns: 1fr;
+    }
+
+    .session-actions {
+        flex-direction: column;
     }
 }

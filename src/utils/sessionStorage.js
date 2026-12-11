@@ -12,7 +12,7 @@ function getSessions() {
     return JSON.parse(sessions);
 }
 
-// Save session
+// Save a new session
 function saveSession(session, userId) {
 
     const requests = getRequests();
@@ -21,12 +21,10 @@ function saveSession(session, userId) {
         (request) => request.id === session.exchangeRequestId
     );
 
-    // Only accepted requests can be scheduled
     if (!request || request.status !== "Accepted") {
         return false;
     }
 
-    // Only sender can schedule session
     if (request.senderId !== userId) {
         return false;
     }
@@ -43,4 +41,84 @@ function saveSession(session, userId) {
     return true;
 }
 
-export { getSessions, saveSession };
+// Cancel a session
+function cancelSession(sessionId, userId) {
+
+    const sessions = getSessions();
+
+    const session = sessions.find(
+        (session) => session.id === sessionId
+    );
+
+    // Only scheduled sessions can be cancelled
+    if (!session || session.status !== "Scheduled") {
+        return false;
+    }
+
+    // Only participants can cancel
+    if (session.teacherId !== userId &&
+        session.learnerId !== userId) {
+        return false;
+    }
+
+    session.status = "Cancelled";
+
+    localStorage.setItem(
+        "learningSessions",
+        JSON.stringify(sessions)
+    );
+
+    return true;
+}
+
+// Reschedule a session
+function rescheduleSession(sessionId, userId, date, time, duration) {
+
+    const sessions = getSessions();
+
+    const session = sessions.find(
+        (session) => session.id === sessionId
+    );
+
+    // Only scheduled sessions can be rescheduled
+    if (!session || session.status !== "Scheduled") {
+        return false;
+    }
+
+    // Only participants can reschedule
+    if (session.teacherId !== userId &&
+        session.learnerId !== userId) {
+        return false;
+    }
+
+    // Validate new date and time
+    const newDate = new Date(date + "T" + time);
+
+    if (isNaN(newDate.getTime()) || newDate <= new Date()) {
+        return false;
+    }
+
+    // Validate duration
+    if (![30, 60, 90, 120].includes(Number(duration))) {
+        return false;
+    }
+
+    // Update session details
+    session.date = date;
+    session.time = time;
+    session.duration = Number(duration);
+
+    localStorage.setItem(
+        "learningSessions",
+        JSON.stringify(sessions)
+    );
+
+    return true;
+}
+
+export {
+    getSessions,
+    saveSession,
+    cancelSession,
+    rescheduleSession
+};
