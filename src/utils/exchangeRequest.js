@@ -20,7 +20,10 @@ function isDuplicateRequest(senderId, receiverId, skillToTeach, skillToLearn) {
         request.receiverId === receiverId &&
         request.skillToTeach === skillToTeach &&
         request.skillToLearn === skillToLearn &&
-        request.status === "Pending"
+        (
+            request.status === "Pending" ||
+            request.status === "Accepted"
+        )
     );
 }
 
@@ -36,7 +39,9 @@ function saveRequest(request) {
         JSON.stringify(requests)
     );
 }
-// Update request status
+
+// Update Accept or reject request status
+
 function updateRequestStatus(requestId, userId, status) {
     const requests = getRequests();
 
@@ -46,13 +51,7 @@ function updateRequestStatus(requestId, userId, status) {
 
     // Check request exists
 
-    if (!request) {
-        return false;
-    }
-
-    // Only receiver can update status
-
-    if (request.receiverId !== userId) {
+    if (!request || request.receiverId !== userId) {
         return false;
     }
 
@@ -78,29 +77,82 @@ function updateRequestStatus(requestId, userId, status) {
 
 }
 
-// Schedule learning session
+// Story 8 - Calculate session end time
+function getSessionEndTime(session) {
 
-function scheduleSession(requestId, userId, sessionDate) {
+    const startTime = new Date(
+        session.date + "T" + session.time
+    );
+
+    const duration = Number(session.duration);
+
+    if (![30, 60, 90, 120].includes(duration)) {
+        return NaN;
+    }
+
+    return startTime.getTime() + duration * 60000;
+}
+
+// Check whether an exchange can be completed
+
+function canCompleteExchange(requestId, userId) {
 
     const requests  = getRequests();
     const request = requests.find(
         (request) => request.id === requestId
     );
 
-    if(!request || request.status !== "Accepted") {
+    if(!request || request.status !== "Accepted" ||
+        request.senderId !== userId) {
         return false;
     }
 
-    if(!sessionDate || new Date(sessionDate).getTime() <= Date.now() ||
-        isNaN(new Date(sessionDate).getTime())) {
-            return false;
+    const sessions = JSON.parse(
+        localStorage.getItem("learningSessions") || "[]"
+    );
+
+    // Get non-cancelled sessions for this request
+
+    const exchangeSessions = sessions.filter(
+        (session) =>
+            session.exchangeRequestId === requestId &&
+            session.status !== "Cancelled"
+    );
+    
+    // At least one session is required
+    if (exchangeSessions.length === 0) {
+        return false;
     }
 
-    request.sessionDate = new Date(sessionDate).toISOString();
-
-    localStorage.setItem("exchangeRequest", JSON.stringify(requests)
+    // All non-cancelled sessions must have ended
+    return exchangeSessions.every(
+        (session) => getSessionEndTime(session) <= Date.now()
     );
+}
+
+// Complete exchange request
+
+function completeExchangeRequest(requestId, userId) {
+
+    if (!canCompleteExchange(requestId, userId)) {
+        return false;
+    }
+
+    const requests = getRequests();
+
+    const request = requests.find(
+        (request) => request.id === requestId
+    );
+
+    request.status = "Completed";
+    request.completedDate = new Date().toISOString();
+
+    localStorage.setItem(
+        "exchangeRequests",
+        JSON.stringify(requests)
+    );
+
     return true;
 }
 
-export { getRequests, isDuplicateRequest, saveRequest, updateRequestStatus, scheduleSession};
+export { getRequests, isDuplicateRequest, saveRequest, updateRequestStatus, getSessionEndTime, canCompleteExchange, completeExchangeRequest};

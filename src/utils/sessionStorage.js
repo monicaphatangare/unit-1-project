@@ -1,30 +1,39 @@
-import { getRequests } from "./exchangeRequest";
+import {
+    getRequests,
+    getSessionEndTime
+} from "./exchangeRequest";
 
 // Get all sessions
 function getSessions() {
 
     const sessions = localStorage.getItem("learningSessions");
 
-    if (sessions === null) {
-        return [];
-    }
+    return sessions ? JSON.parse(sessions) : [];
+}
 
-    return JSON.parse(sessions);
+// Check if exchange is accepted
+function isActiveExchange(requestId) {
+
+    const request = getRequests().find(
+        (request) => request.id === requestId
+    );
+
+    return request && request.status === "Accepted";
 }
 
 // Save a new session
 function saveSession(session, userId) {
 
-    const requests = getRequests();
-
-    const request = requests.find(
+    const request = getRequests().find(
         (request) => request.id === session.exchangeRequestId
     );
 
+    // Only accepted requests allow scheduling
     if (!request || request.status !== "Accepted") {
         return false;
     }
 
+    // Only the learner can schedule sessions
     if (request.senderId !== userId) {
         return false;
     }
@@ -58,6 +67,17 @@ function cancelSession(sessionId, userId) {
     // Only participants can cancel
     if (session.teacherId !== userId &&
         session.learnerId !== userId) {
+
+        return false;
+    }
+
+    // NEW - Ended sessions cannot be cancelled
+    if (!(getSessionEndTime(session) > Date.now())) {
+        return false;
+    }
+
+    // Exchange must be active
+    if (!isActiveExchange(session.exchangeRequestId)) {
         return false;
     }
 
@@ -72,7 +92,9 @@ function cancelSession(sessionId, userId) {
 }
 
 // Reschedule a session
-function rescheduleSession(sessionId, userId, date, time, duration) {
+function rescheduleSession(
+    sessionId, userId, date, time, duration
+) {
 
     const sessions = getSessions();
 
@@ -88,6 +110,17 @@ function rescheduleSession(sessionId, userId, date, time, duration) {
     // Only participants can reschedule
     if (session.teacherId !== userId &&
         session.learnerId !== userId) {
+
+        return false;
+    }
+
+    // NEW - Ended sessions cannot be rescheduled
+    if (!(getSessionEndTime(session) > Date.now())) {
+        return false;
+    }
+
+    // Cannot reschedule a completed exchange
+    if (!isActiveExchange(session.exchangeRequestId)) {
         return false;
     }
 
@@ -120,5 +153,6 @@ export {
     getSessions,
     saveSession,
     cancelSession,
-    rescheduleSession
+    rescheduleSession,
+    isActiveExchange
 };
