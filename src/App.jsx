@@ -5,6 +5,7 @@ import ProviderSearch from "./components/ProviderSearch";
 import IncomingRequest from "./components/IncomingRequest";
 import SentRequests from "./components/SentRequests";
 import ScheduledSessions from "./components/ScheduledSessions";
+import Register from "./components/Register";
 
 function App() {
 
@@ -34,6 +35,11 @@ function App() {
                 <Route
                     path="/scheduled-sessions"
                     element={<ScheduledSessions />}
+                />
+
+                <Route
+                    path="/register"
+                    element={<Register />}
                 />
 
             </Routes>

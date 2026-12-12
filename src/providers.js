@@ -1,3 +1,4 @@
+import { getRegisteredUsers } from "./utils/userStorage";
 
 const providers = [
     {
@@ -110,5 +111,16 @@ const providers = [
         availability: []
     }
 ];
+
+// Story 9 - Add registered users to existing user collection
+const registeredUsers = getRegisteredUsers();
+
+registeredUsers.forEach((user) => {
+
+    // Do not include password information in provider profiles
+    const { passwordHash, ...profile } = user;
+
+    providers.push(profile);
+});
 
 export default providers;
