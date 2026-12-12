@@ -31,7 +31,14 @@ function IncomingRequest() {
 
     // Filter processed requests
     const processedRequests = incomingRequests.filter(
-        (request) => request.status !== "Pending"
+        (request) =>
+            request.status === "Accepted" ||
+            request.status === "Rejected"
+    );
+
+    // Completed requests
+    const completedRequests = incomingRequests.filter(
+        (request) => request.status === "Completed"
     );
 
     // Accept or reject request
@@ -43,17 +50,15 @@ function IncomingRequest() {
             status
         );
 
-        if (updated) {
+        setRequests(getRequests());
 
-            setRequests(getRequests());
+        if (updated) {
 
             setMessage(
                 "Request " + status.toLowerCase() + " successfully."
             );
 
         } else {
-
-            setRequests(getRequests());
             setMessage("Unable to update request.");
         }
     }
@@ -117,6 +122,16 @@ function IncomingRequest() {
                         {request.status}
                     </span>
                 </p>
+
+                {/* Completed exchange */}
+
+                {request.status === "Completed" && (
+
+                    <p className="completed">
+                        Skill exchange completed by learner.
+                    </p>
+
+                )}
 
                 {/* View Profile */}
 
@@ -196,13 +211,27 @@ function IncomingRequest() {
                 {processedRequests.map(displayRequest)}
             </div>
 
-            {/* Sender Profile */}
+            {/* Completed Requests */}
+
+            <h2>Completed Requests ({completedRequests.length})</h2>
+
+            {completedRequests.length === 0 && (
+                <p>No completed requests.</p>
+            )}
+
+            <div className="request-grid">
+                {completedRequests.map(displayRequest)}
+            </div>
+
+            {/* Provider Profile */}
 
             {selectedProvider !== null && (
+
                 <ProviderProfile
                     provider={selectedProvider}
                     onClose={() => setSelectedProvider(null)}
                 />
+
             )}
 
         </div>

@@ -3,7 +3,7 @@ import currentUser from "../currentUser";
 import { saveSession } from "../utils/sessionStorage";
 import "./ScheduleSession.css";
 
-function ScheduleSession({ request }) {
+function ScheduleSession({ request, onUpdate }) {
 
     const [showForm, setShowForm] = useState(false);
     const [date, setDate] = useState("");
@@ -66,7 +66,13 @@ function ScheduleSession({ request }) {
                 setTime("");
                 setDuration("");
                 setDescription("");
+            // Refresh parent component
+                if (onUpdate) {
+                    onUpdate();
+                }
+
             } else {
+
                 setError("Unable to schedule session.");
             }
 
@@ -75,12 +81,19 @@ function ScheduleSession({ request }) {
         }
     }
 
+    // Only accepted requests allow scheduling
+    if (request.status !== "Accepted" ||
+        request.senderId !== currentUser.id) {
+
+        return null;
+    }
+
     return (
         <div>
 
             {/* Schedule Session Button */}
 
-            {request.status === "Accepted" && !showForm && (
+            {!showForm && (
                 <button
                     className="schedule-button"
                     onClick={() => {

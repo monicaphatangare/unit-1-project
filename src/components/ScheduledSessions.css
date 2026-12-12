@@ -41,6 +41,13 @@
     color: red;
 }
 
+/* Ended Session */
+
+.ended {
+    color: #666;
+    font-weight: bold;
+}
+
 /* Buttons */
 
 .session-actions {
@@ -75,11 +82,6 @@
 
 .session-actions button {
     flex: 1;
-}
-
-.session-actions button:hover,
-.profile-modal button:hover {
-    opacity: 0.85;
 }
 
 /* Tablet */
