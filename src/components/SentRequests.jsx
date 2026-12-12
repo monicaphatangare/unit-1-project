@@ -1,34 +1,89 @@
 import { useState } from "react";
 import providers from "../providers";
 import currentUser from "../currentUser";
-import { getRequests } from "../utils/exchangeRequest";
+import {
+    getRequests,
+    canCompleteExchange,
+    completeExchangeRequest
+} from "../utils/exchangeRequest";
 import ScheduleSession from "./ScheduleSession";
 import "./IncomingRequest.css";
 
 function SentRequests() {
 
-    // Store requests
     const [requests, setRequests] = useState(getRequests());
+    const [message, setMessage] = useState("");
 
-    // Filter sent requests
+    // Get current user's sent requests
     const sentRequests = requests.filter(
         (request) => request.senderId === currentUser.id
     );
 
-    // Filter pending requests
     const pendingRequests = sentRequests.filter(
         (request) => request.status === "Pending"
     );
 
-    // Filter accepted requests
     const acceptedRequests = sentRequests.filter(
         (request) => request.status === "Accepted"
     );
 
-    // Filter rejected requests
     const rejectedRequests = sentRequests.filter(
         (request) => request.status === "Rejected"
     );
+
+    // Completed requests
+    const completedRequests = sentRequests.filter(
+        (request) => request.status === "Completed"
+    );
+
+    // Complete exchange
+    function handleComplete(request) {
+
+        setMessage("");
+
+        // Check completion eligibility
+        if (!canCompleteExchange(request.id, currentUser.id)) {
+
+            alert(
+                "At least one session must have ended and no active sessions should remain."
+            );
+
+            return;
+        }
+
+        const confirmed = window.confirm(
+            "Have you finished learning " +
+            request.skillToLearn +
+            "? Once completed, you must send a new request to schedule more sessions."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+
+            const completed = completeExchangeRequest(
+                request.id,
+                currentUser.id
+            );
+
+            setRequests(getRequests());
+
+            if (completed) {
+
+                setMessage("Skill exchange completed successfully!");
+
+            } else {
+
+                setMessage("Unable to complete exchange.");
+            }
+
+        } catch {
+
+            setMessage("Unable to save exchange request.");
+        }
+    }
 
     // Display request card
     function displayRequest(request) {
@@ -40,21 +95,21 @@ function SentRequests() {
         return (
             <div className="request-card" key={request.id}>
 
-                {/* Receiver Avatar */}
-
                 {receiver && receiver.profilePicture ? (
+
                     <img
                         className="sender-picture"
                         src={receiver.profilePicture}
                         alt={receiver.name}
                     />
+
                 ) : (
+
                     <div className="provider-avatar">
                         {receiver ? receiver.name.charAt(0) : "?"}
                     </div>
-                )}
 
-                {/* Receiver Name */}
+                )}
 
                 <h2>
                     {receiver ? receiver.name : "Unknown member"}
@@ -90,13 +145,56 @@ function SentRequests() {
                     </span>
                 </p>
 
-                {/* Schedule only accepted requests */}
+                {/* Only accepted requests allow scheduling */}
 
                 {request.status === "Accepted" && (
-                    <ScheduleSession
-                        request={request}
-                        onUpdate={() => setRequests(getRequests())}
-                    />
+
+                    <>
+
+                        <ScheduleSession
+                            request={request}
+                            onUpdate={() => setRequests(getRequests())}
+                        />
+
+                        {/* Complete Exchange */}
+
+                        <button
+                            className="complete-button"
+                            onClick={() => handleComplete(request)}
+                        >
+                            Complete Exchange
+                        </button>
+
+                    </>
+
+                )}
+
+                {/* Completed request information */}
+
+                {request.status === "Completed" && (
+
+                    <>
+
+                        {request.completedDate && (
+                            <p>
+                                <strong>Completed Date: </strong>
+                                {new Date(
+                                    request.completedDate
+                                ).toLocaleDateString()}
+                            </p>
+                        )}
+
+                        <p className="completed">
+                            Eligible for feedback
+                        </p>
+
+                        <p>
+                            Send a new exchange request to
+                            schedule additional sessions.
+                        </p>
+
+                    </>
+
                 )}
 
             </div>
@@ -109,6 +207,8 @@ function SentRequests() {
             <h1>Sent Requests</h1>
 
             <p>{sentRequests.length} requests sent</p>
+
+            {message && <p role="status">{message}</p>}
 
             {sentRequests.length === 0 && (
                 <p>You have no sent requests.</p>
@@ -148,6 +248,18 @@ function SentRequests() {
 
             <div className="request-grid">
                 {rejectedRequests.map(displayRequest)}
+            </div>
+
+            {/* Completed Requests */}
+
+            <h2>Completed Requests ({completedRequests.length})</h2>
+
+            {completedRequests.length === 0 && (
+                <p>No completed requests.</p>
+            )}
+
+            <div className="request-grid">
+                {completedRequests.map(displayRequest)}
             </div>
 
         </div>

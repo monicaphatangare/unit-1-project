@@ -59,14 +59,14 @@ function ExchangeRequest({ provider, onClose }) {
 
         try {
 
-            // Prevent duplicate pending requests
+            // Prevent duplicate active requests
             if (isDuplicateRequest(
                 currentUser.id,
                 provider.id,
                 skillToTeach,
                 skillToLearn
             )) {
-                setError("A pending request already exists.");
+                setError("A pending or accepted request already exists.");
                 return;
             }
 

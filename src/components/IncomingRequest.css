@@ -34,14 +34,15 @@
     object-fit: cover;
 }
 
-/* Request Status */
+/* Status */
 
 .pending {
     color: #b7791f;
     font-weight: bold;
 }
 
-.accepted {
+.accepted,
+.completed {
     color: green;
     font-weight: bold;
 }
@@ -63,13 +64,18 @@
 
 .accept-button,
 .reject-button,
-.schedule-button {
-    flex: 1;
+.schedule-button,
+.complete-button {
     padding: 10px;
     color: white;
     border: none;
     border-radius: 5px;
     cursor: pointer;
+}
+
+.accept-button,
+.reject-button {
+    flex: 1;
 }
 
 .accept-button {
@@ -82,6 +88,14 @@
 
 .schedule-button {
     background: #2563eb;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Story 8 - Complete Exchange */
+
+.complete-button {
+    background: green;
     width: 100%;
     margin-top: 10px;
 }
