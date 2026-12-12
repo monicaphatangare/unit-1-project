@@ -22,6 +22,10 @@ function Navbar() {
                 Scheduled Sessions
             </NavLink>
 
+            <NavLink to="/register">
+                Register
+            </NavLink>
+
         </nav>
     );
 }
