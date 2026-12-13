@@ -29,6 +29,8 @@ body {
     font-size: 16px;
 }
 
+/* Search Error */
+
 .search-error {
     color: red;
     font-size: 14px;
@@ -59,6 +61,8 @@ body {
     font-size: 20px;
     margin-bottom: 5px;
 }
+
+/* Profession */
 
 .designation {
     color: #666;
@@ -112,7 +116,7 @@ body {
     color: #666;
 }
 
-/* Profile Modal */
+/* Modal Background */
 
 .modal-overlay {
     position: fixed;
@@ -123,6 +127,8 @@ body {
     padding: 15px;
     z-index: 1000;
 }
+
+/* Profile Popup */
 
 .profile-modal {
     background: white;
@@ -147,6 +153,7 @@ body {
 /* Tablet */
 
 @media (max-width: 1024px) {
+
     .provider-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -155,6 +162,7 @@ body {
 /* Mobile */
 
 @media (max-width: 600px) {
+
     .provider-grid {
         grid-template-columns: 1fr;
     }

@@ -1,23 +1,14 @@
 import { useState, useEffect } from "react";
-import providers from "../providers";
+import { getUsers } from "../utils/userStorage";
 import currentUser from "../currentUser";
-
-import {
-    getRequests,
-    getSessionEndTime
-} from "../utils/exchangeRequest";
-
-import {
-    getSessions,
-    cancelSession,
-    rescheduleSession,
-    isActiveExchange
-} from "../utils/sessionStorage";
-
+import { getRequests, getSessionEndTime } from "../utils/exchangeRequest";
+import { getSessions, cancelSession, rescheduleSession, isActiveExchange } from "../utils/sessionStorage";
 import ProviderProfile from "./ProviderProfile";
 import "./ScheduledSessions.css";
 
 function ScheduledSessions() {
+
+    const providers = getUsers();
 
     // Store sessions
     const [sessions, setSessions] = useState(getSessions());

@@ -1,0 +1,89 @@
+.login-container {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+}
+
+.login-container h1 {
+    text-align: center;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.login-form label {
+    font-weight: bold;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.login-form .password-container input {
+    padding-right: 45px;
+}
+
+.login-form button[type="submit"] {
+    background: #2563eb;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.login-error {
+    color: red;
+}
+
+.login-success {
+    color: green;
+}
+
+.login-footer {
+    text-align: center;
+}
+
+/* Username and Logout */
+
+.navbar .logged-in-user {
+    color: white;
+    padding: 10px;
+}
+
+.navbar .logout-button {
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .login-container {
+        max-width: 400px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .login-container {
+        margin: 15px;
+        padding: 15px;
+    }
+}

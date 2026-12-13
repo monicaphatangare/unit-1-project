@@ -1,5 +1,9 @@
-import providers from "./providers";
+import { getUsers, getCurrentUserId } from "./utils/userStorage";
 
-const currentUser = providers.find((provider) => provider.id === 2);
+const userId = getCurrentUserId();
+
+const currentUser = getUsers().find(
+    user => user.id === userId
+);
 
 export default currentUser;

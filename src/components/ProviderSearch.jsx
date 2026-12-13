@@ -1,5 +1,6 @@
 import { useState } from "react";
-import providers from "../providers";
+import { getUsers } from "../utils/userStorage";
+import currentUser from "../currentUser";
 import ProviderProfile from "./ProviderProfile";
 import validateSearch from "../utils/searchValidation";
 import "./ProviderSearch.css";
@@ -12,38 +13,50 @@ function ProviderSearch() {
     // Store selected provider information
     const [selectedProvider, setSelectedProvider] = useState(null);
 
+    // Get all users from LocalStorage
+    const providers = getUsers();
+
     // Validate search input
     const error = validateSearch(search);
 
-    // Search providers by exact teaching skill
+    // Search providers by teaching skills
     function searchProviders(provider) {
 
-        // Show all providers when search is empty
-        if (search === "") {
-            return true;
+        // Do not display logged-in user
+        if (provider.id === currentUser.id) {
+            return false;
         }
 
-        // Separate teaching skills
-        const skills = provider.teach.toLowerCase().split(", ");
+        // Get teaching skills
+        const skills = (provider.teach || "")
+            .toLowerCase()
+            .split(",")
+            .map(skill => skill.trim());
 
-        // Match exact skill name
+        // Match searched skill
         return skills.includes(search.toLowerCase());
     }
 
-    // Filter providers only if search is valid
+    // Initially do not display providers
     let filteredProviders = [];
 
-    if (error === "") {
+    // Display providers only when search is valid
+    if (search !== "" && error === "") {
+
         filteredProviders = providers.filter(searchProviders);
     }
 
     // Open provider profile
     function viewProfile(provider) {
+
+        console.log("Selected provider:", provider);
+
         setSelectedProvider(provider);
     }
 
     // Close provider profile
     function closeProfile() {
+
         setSelectedProvider(null);
     }
 
@@ -52,10 +65,7 @@ function ProviderSearch() {
 
             <h1>Discover Partners</h1>
 
-            <p>
-                Find partners who can teach the skills
-                you want to learn.
-            </p>
+            <p>Find partners who can teach the skills you want to learn.</p>
 
             {/* Search Box */}
 
@@ -69,6 +79,12 @@ function ProviderSearch() {
                 onChange={(event) => setSearch(event.target.value)}
             />
 
+            {/* Initial Message */}
+
+            {search === "" && (
+                <p>Enter a skill you want to learn.</p>
+            )}
+
             {/* Validation Error */}
 
             {error !== "" && (
@@ -79,7 +95,7 @@ function ProviderSearch() {
 
             {/* Provider Count */}
 
-            {error === "" && (
+            {search !== "" && error === "" && (
                 <p>{filteredProviders.length} partners found</p>
             )}
 
@@ -94,17 +110,17 @@ function ProviderSearch() {
                         {/* Provider Avatar */}
 
                         <div className="provider-avatar">
-                            {provider.name.charAt(0)}
+                            {(provider.name || "User").charAt(0)}
                         </div>
 
                         {/* Provider Name */}
 
                         <h2>{provider.name}</h2>
 
-                        {/* Provider Designation */}
+                        {/* Profession */}
 
                         <p className="designation">
-                            {provider.designation}
+                            {provider.designation || "Not provided"}
                         </p>
 
                         {/* Teaching Skills */}
@@ -112,7 +128,7 @@ function ProviderSearch() {
                         <p>
                             <strong>Skills to Teach:</strong>
                             <br />
-                            {provider.teach}
+                            {provider.teach || "Not provided"}
                         </p>
 
                         {/* Learning Skills */}
@@ -120,12 +136,13 @@ function ProviderSearch() {
                         <p>
                             <strong>Skills to Learn:</strong>
                             <br />
-                            {provider.learn}
+                            {provider.learn || "Not provided"}
                         </p>
 
                         {/* View Profile Button */}
 
                         <button
+                            type="button"
                             className="profile-button"
                             onClick={() => viewProfile(provider)}
                         >
@@ -140,19 +157,25 @@ function ProviderSearch() {
 
             {/* No Results Message */}
 
-            {error === "" && filteredProviders.length === 0 && (
-                <p className="no-results">
-                    No providers found.
-                </p>
-            )}
+            {search !== "" &&
+                error === "" &&
+                filteredProviders.length === 0 && (
 
-            {/* Selected Provider Profile */}
+                    <p className="no-results">
+                        No providers found.
+                    </p>
+
+                )}
+
+            {/* Open Selected Provider Profile */}
 
             {selectedProvider !== null && (
+
                 <ProviderProfile
                     provider={selectedProvider}
                     onClose={closeProfile}
                 />
+
             )}
 
         </div>

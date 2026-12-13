@@ -1,107 +1,89 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import providers from "../providers";
-
+import { Link, useNavigate } from "react-router-dom";
 import {
     getRegisteredUsers,
     hashPassword,
     saveUser
 } from "../utils/userStorage";
 
+import validatePassword from "../utils/passwordValidation";
+import { EyeIcon } from "./Login";
 import "./Register.css";
 
 function Register() {
 
+    const navigate = useNavigate();
+
     // Store registration information
-    const [name, setName] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
-    // NEW - Password visibility
+    // Control password visibility
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-    // Store messages
+    // Store error and saving status
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
     const [saving, setSaving] = useState(false);
 
-    // Validate registration information
-    function validateRegistration() {
+    // Register new user
+    async function handleRegister(e) {
 
-        // Validate mandatory fields
-        if (
-            name.trim() === "" ||
-            email.trim() === "" ||
-            password.trim() === "" ||
-            confirmPassword.trim() === ""
-        ) {
-            return "All fields are required.";
+        e.preventDefault();
+        setError("");
+
+        // Check mandatory fields
+        if (!firstName.trim() || !lastName.trim() ||
+            !email.trim() || !password.trim() ||
+            !confirmPassword.trim()) {
+
+            setError("All fields are required.");
+            return;
         }
 
-        // Validate name
-        if (name.trim().length < 2 ||
-            name.trim().length > 50) {
+        // Check name length
+        if (firstName.trim().length > 50 ||
+            lastName.trim().length > 50) {
 
-            return "Name must contain between 2 and 50 characters.";
+            setError("Names must not exceed 50 characters.");
+            return;
         }
 
         // Validate email format
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
 
-        if (!emailPattern.test(email.trim())) {
-
-            return "Please enter a valid email address.";
+            setError("Enter a valid email address.");
+            return;
         }
 
-        // Check duplicate email
-        const registeredUsers = getRegisteredUsers();
+        // Get existing users from LocalStorage
+        const users = getRegisteredUsers();
 
-        const allUsers = [
-            ...providers,
-            ...registeredUsers
-        ];
-
-        const emailExists = allUsers.some(
-            (user) =>
-                user.email.toLowerCase() ===
+        // Check if email already exists
+        const existingUser = users.find(
+            user => user.email.toLowerCase() ===
                 email.trim().toLowerCase()
         );
 
-        if (emailExists) {
-
-            return "An account with this email already exists.";
+        if (existingUser) {
+            setError("Email already registered. Please login.");
+            return;
         }
 
-        // Validate password
-        if (password.length < 8) {
+        // Validate password requirements
+        const passwordError = validatePassword(password);
 
-            return "Password must contain at least 8 characters.";
+        if (passwordError) {
+            setError(passwordError);
+            return;
         }
 
-        // Validate confirm password
+        // Check both passwords
         if (password !== confirmPassword) {
-
-            return "Passwords do not match.";
-        }
-
-        return "";
-    }
-
-    // Register new user
-    async function handleRegister(event) {
-
-        event.preventDefault();
-
-        setError("");
-        setSuccess("");
-
-        const validationError = validateRegistration();
-
-        if (validationError !== "") {
-
-            setError(validationError);
+            setError("Passwords do not match.");
             return;
         }
 
@@ -109,17 +91,22 @@ function Register() {
 
         try {
 
-            // Hash password
-            const passwordHash = await hashPassword(password);
-
-            // Create new user
+            // Create new user object
             const newUser = {
                 id: Date.now(),
-                name: name.trim(),
+                firstName: firstName.trim(),
+                lastName: lastName.trim(),
+
+                // Combined name for existing components
+                name: firstName.trim() + " " + lastName.trim(),
+
                 email: email.trim().toLowerCase(),
-                passwordHash: passwordHash,
+                passwordHash: await hashPassword(password),
+
+                // Profile information will be added later
                 designation: "",
                 location: "",
+                bio: "",
                 linkedIn: "",
                 teach: "",
                 learn: "",
@@ -129,59 +116,24 @@ function Register() {
             };
 
             // Save user in LocalStorage
-            saveUser(newUser);
+            if (!saveUser(newUser)) {
+                setError("Email already registered.");
+                return;
+            }
 
-            // Add user to provider collection
-            const { passwordHash: storedHash, ...profile } = newUser;
-
-            providers.push(profile);
-
-            setSuccess("Registration successful!");
-
-            // Clear form
-            setName("");
-            setEmail("");
-            setPassword("");
-            setConfirmPassword("");
-
-            // NEW - Reset password visibility
-            setShowPassword(false);
-            setShowConfirmPassword(false);
+            // Navigate to Login after registration
+            navigate("/login", {
+                replace: true,
+                state: {
+                    message: "Registration successful! Please login."
+                }
+            });
 
         } catch {
-
             setError("Unable to register. Please try again.");
-
         } finally {
-
             setSaving(false);
         }
-    }
-
-    // NEW - Display eye icon
-    function displayEyeIcon(visible) {
-
-        return (
-            <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-            >
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7" />
-
-                <circle cx="12" cy="12" r="3" />
-
-                {visible && (
-                    <line x1="3" y1="3" x2="21" y2="21" />
-                )}
-            </svg>
-        );
     }
 
     return (
@@ -189,173 +141,137 @@ function Register() {
 
             <h1>Create Account</h1>
 
-            <p>Join SkillBridge and start exchanging skills.</p>
+            <form
+                className="register-form"
+                onSubmit={handleRegister}
+                noValidate
+            >
 
-            {!success && (
+                {/* First Name */}
 
-                <form
-                    className="register-form"
-                    onSubmit={handleRegister}
-                    noValidate
-                >
+                <label htmlFor="firstName">First Name *</label>
 
-                    {/* Full Name */}
+                <input
+                    id="firstName"
+                    type="text"
+                    value={firstName}
+                    placeholder="Enter first name"
+                    onChange={e => setFirstName(e.target.value)}
+                    required
+                />
 
-                    <label htmlFor="name">
-                        Full Name *
-                    </label>
+                {/* Last Name */}
+
+                <label htmlFor="lastName">Last Name *</label>
+
+                <input
+                    id="lastName"
+                    type="text"
+                    value={lastName}
+                    placeholder="Enter last name"
+                    onChange={e => setLastName(e.target.value)}
+                    required
+                />
+
+                {/* Email */}
+
+                <label htmlFor="email">Email Address *</label>
+
+                <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    placeholder="Enter email"
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                />
+
+                {/* Password */}
+
+                <label htmlFor="password">Password *</label>
+
+                <div className="password-container">
 
                     <input
-                        id="name"
-                        type="text"
-                        placeholder="Enter your full name"
-                        value={name}
-                        onChange={(event) =>
-                            setName(event.target.value)
-                        }
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        placeholder="Enter password"
+                        onChange={e => setPassword(e.target.value)}
+                        autoComplete="new-password"
                         required
                     />
 
-                    {/* Email */}
-
-                    <label htmlFor="email">
-                        Email Address *
-                    </label>
-
-                    <input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(event) =>
-                            setEmail(event.target.value)
-                        }
-                        autoComplete="email"
-                        required
-                    />
-
-                    {/* NEW - Password with eye icon */}
-
-                    <label htmlFor="password">
-                        Password *
-                    </label>
-
-                    <div className="password-container">
-
-                        <input
-                            id="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Minimum 8 characters"
-                            value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
-                            }
-                            autoComplete="new-password"
-                            required
-                        />
-
-                        <button
-                            type="button"
-                            className="password-toggle"
-                            onClick={() =>
-                                setShowPassword(!showPassword)
-                            }
-                            aria-label={
-                                showPassword
-                                    ? "Hide password"
-                                    : "Show password"
-                            }
-                        >
-                            {displayEyeIcon(showPassword)}
-                        </button>
-
-                    </div>
-
-                    {/* NEW - Confirm Password with eye icon */}
-
-                    <label htmlFor="confirmPassword">
-                        Confirm Password *
-                    </label>
-
-                    <div className="password-container">
-
-                        <input
-                            id="confirmPassword"
-                            type={
-                                showConfirmPassword
-                                    ? "text"
-                                    : "password"
-                            }
-                            placeholder="Confirm your password"
-                            value={confirmPassword}
-                            onChange={(event) =>
-                                setConfirmPassword(event.target.value)
-                            }
-                            autoComplete="new-password"
-                            required
-                        />
-
-                        <button
-                            type="button"
-                            className="password-toggle"
-                            onClick={() =>
-                                setShowConfirmPassword(
-                                    !showConfirmPassword
-                                )
-                            }
-                            aria-label={
-                                showConfirmPassword
-                                    ? "Hide confirmation password"
-                                    : "Show confirmation password"
-                            }
-                        >
-                            {displayEyeIcon(showConfirmPassword)}
-                        </button>
-
-                    </div>
-
-                    {/* Error Message */}
-
-                    {error && (
-
-                        <p className="register-error" role="alert">
-                            {error}
-                        </p>
-
-                    )}
-
-                    {/* Register Button */}
+                    {/* Show or hide password */}
 
                     <button
-                        type="submit"
-                        disabled={saving}
+                        type="button"
+                        className="password-toggle"
+                        aria-label={showPassword
+                            ? "Hide password" : "Show password"}
+                        onClick={() => setShowPassword(!showPassword)}
                     >
-                        {saving ? "Registering..." : "Register"}
+                        <EyeIcon visible={showPassword} />
                     </button>
-
-                </form>
-
-            )}
-
-            {/* Registration Success */}
-
-            {success && (
-
-                <div>
-
-                    <p className="register-success" role="status">
-                        {success}
-                    </p>
-
-                    <p>Your account has been created successfully.</p>
-
-                    <Link to="/">
-                        Go to Home
-                    </Link>
 
                 </div>
 
-            )}
+                <small>
+                    Minimum 8 characters, one uppercase letter
+                    and one special character.
+                </small>
+
+                {/* Confirm Password */}
+
+                <label htmlFor="confirmPassword">
+                    Confirm Password *
+                </label>
+
+                <div className="password-container">
+
+                    <input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={confirmPassword}
+                        placeholder="Confirm password"
+                        onChange={e => setConfirmPassword(e.target.value)}
+                        autoComplete="new-password"
+                        required
+                    />
+
+                    <button
+                        type="button"
+                        className="password-toggle"
+                        aria-label={showConfirmPassword
+                            ? "Hide confirmation password"
+                            : "Show confirmation password"}
+                        onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                        }
+                    >
+                        <EyeIcon visible={showConfirmPassword} />
+                    </button>
+
+                </div>
+
+                {/* Display validation error */}
+
+                {error && (
+                    <p className="register-error">{error}</p>
+                )}
+
+                {/* Register button */}
+
+                <button type="submit" disabled={saving}>
+                    {saving ? "Registering..." : "Register"}
+                </button>
+
+            </form>
+
+            <p className="login-footer">
+                Already have an account?{" "}
+                <Link to="/login">Login</Link>
+            </p>
 
         </div>
     );

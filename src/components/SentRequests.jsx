@@ -1,5 +1,5 @@
 import { useState } from "react";
-import providers from "../providers";
+import { getUsers } from "../utils/userStorage";
 import currentUser from "../currentUser";
 import {
     getRequests,
@@ -10,6 +10,8 @@ import ScheduleSession from "./ScheduleSession";
 import "./IncomingRequest.css";
 
 function SentRequests() {
+
+    const providers = getUsers();
 
     const [requests, setRequests] = useState(getRequests());
     const [message, setMessage] = useState("");
