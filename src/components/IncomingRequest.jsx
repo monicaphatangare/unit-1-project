@@ -1,14 +1,13 @@
 import { useState } from "react";
-import providers from "../providers";
+import { getUsers } from "../utils/userStorage";
 import currentUser from "../currentUser";
-import {
-    getRequests,
-    updateRequestStatus
-} from "../utils/exchangeRequest";
+import { getRequests, updateRequestStatus } from "../utils/exchangeRequest";
 import ProviderProfile from "./ProviderProfile";
 import "./IncomingRequest.css";
 
 function IncomingRequest() {
+
+    const providers = getUsers();
 
     // Store requests
     const [requests, setRequests] = useState(getRequests());

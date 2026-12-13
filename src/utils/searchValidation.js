@@ -1,3 +1,4 @@
+// Validate search input
 function validateSearch(value) {
 
     // Allow empty search
@@ -7,15 +8,20 @@ function validateSearch(value) {
 
     // Maximum 50 characters
     if (value.length > 50) {
-        return "Maximum 50 characters allowed.";
+        return "Search cannot exceed 50 characters.";
     }
 
-    // No spaces at the beginning or end
+    // Do not allow leading or trailing spaces
     if (value !== value.trim()) {
-        return "No spaces allowed at the beginning or end.";
+        return "Spaces are not allowed at the beginning or end.";
     }
 
-    // First character must be a letter
+    // Allow .NET, including while the user is typing
+    if ([".", ".n", ".ne", ".net"].includes(value.toLowerCase())) {
+        return "";
+    }
+
+    // Search must start with a letter
     if (!/^[a-zA-Z]/.test(value)) {
         return "Search must start with a letter.";
     }
@@ -25,11 +31,12 @@ function validateSearch(value) {
         return "Only letters, numbers, spaces, #, . and + are allowed.";
     }
 
-    // No multiple spaces between words
+    // Do not allow consecutive spaces
     if (value.includes("  ")) {
-        return "Only one space allowed between words.";
+        return "Multiple consecutive spaces are not allowed.";
     }
 
+    // No validation error
     return "";
 }
 

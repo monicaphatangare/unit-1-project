@@ -1,7 +1,18 @@
 import { NavLink } from "react-router-dom";
+import currentUser from "../currentUser";
+import { logoutUser } from "../utils/userStorage";
+
 import "./Navbar.css";
 
 function Navbar() {
+
+    // Logout user
+    function handleLogout() {
+
+        logoutUser();
+
+        window.location.replace("/login");
+    }
 
     return (
         <nav className="navbar">
@@ -22,9 +33,21 @@ function Navbar() {
                 Scheduled Sessions
             </NavLink>
 
-            <NavLink to="/register">
-                Register
-            </NavLink>
+            {/* Display logged-in user */}
+
+            <span className="logged-in-user">
+                Welcome, {currentUser.name}
+            </span>
+
+            {/* Logout Button */}
+
+            <button
+                type="button"
+                className="logout-button"
+                onClick={handleLogout}
+            >
+                Logout
+            </button>
 
         </nav>
     );

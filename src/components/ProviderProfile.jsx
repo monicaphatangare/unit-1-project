@@ -1,6 +1,7 @@
 import { useState } from "react";
 import currentUser from "../currentUser";
 import ExchangeRequest from "./ExchangeRequest";
+import "./ProviderSearch.css";
 import "./ExchangeRequest.css";
 
 function ProviderProfile({ provider, onClose }) {
@@ -8,13 +9,27 @@ function ProviderProfile({ provider, onClose }) {
     // Store exchange form visibility
     const [showExchange, setShowExchange] = useState(false);
 
+    // Get provider availability
+    let availability = [];
+
+    // Check whether availability exists
+    if (Array.isArray(provider.availability)) {
+
+        availability = provider.availability;
+    }
+
+    // Check whether provider is the logged-in user
+    const isCurrentUser = currentUser.id === provider.id;
+
     // Open exchange request form
     function openExchange() {
+
         setShowExchange(true);
     }
 
     // Close exchange request form
     function closeExchange() {
+
         setShowExchange(false);
     }
 
@@ -25,14 +40,12 @@ function ProviderProfile({ provider, onClose }) {
                 className="profile-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-label={
-                    showExchange
-                        ? "Send Exchange Request"
-                        : "Partner Profile"
-                }
+                aria-label="Partner Profile"
             >
 
                 {showExchange ? (
+
+                    // Display exchange request form
 
                     <ExchangeRequest
                         provider={provider}
@@ -48,22 +61,31 @@ function ProviderProfile({ provider, onClose }) {
                         {/* Provider Avatar */}
 
                         <div className="provider-avatar">
-                            {provider.name.charAt(0)}
+                            {(provider.name || "User").charAt(0)}
                         </div>
 
                         {/* Provider Name */}
 
                         <h2>{provider.name}</h2>
 
+                        {/* Profession */}
+
                         <p className="designation">
-                            {provider.designation}
+                            {provider.designation || "Not provided"}
                         </p>
 
                         {/* Location */}
 
                         <p>
                             <strong>Location: </strong>
-                            {provider.location}
+                            {provider.location || "Not provided"}
+                        </p>
+
+                        {/* Bio */}
+
+                        <p>
+                            <strong>Bio: </strong>
+                            {provider.bio || "Not provided"}
                         </p>
 
                         {/* Email */}
@@ -74,7 +96,6 @@ function ProviderProfile({ provider, onClose }) {
                             <a href={"mailto:" + provider.email}>
                                 {provider.email}
                             </a>
-
                         </p>
 
                         {/* LinkedIn */}
@@ -82,14 +103,21 @@ function ProviderProfile({ provider, onClose }) {
                         <p>
                             <strong>LinkedIn: </strong>
 
-                            <a
-                                href={provider.linkedIn}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                View LinkedIn Profile
-                            </a>
+                            {provider.linkedIn ? (
 
+                                <a
+                                    href={provider.linkedIn}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View LinkedIn Profile
+                                </a>
+
+                            ) : (
+
+                                "Not provided"
+
+                            )}
                         </p>
 
                         <hr />
@@ -98,28 +126,30 @@ function ProviderProfile({ provider, onClose }) {
 
                         <p>
                             <strong>Skills to Teach: </strong>
-                            {provider.teach}
+                            {provider.teach || "Not provided"}
                         </p>
 
                         {/* Learning Skills */}
 
                         <p>
                             <strong>Skills to Learn: </strong>
-                            {provider.learn}
+                            {provider.learn || "Not provided"}
                         </p>
 
                         <hr />
 
-                        {/* Provider Availability */}
+                        {/* Availability */}
 
                         <h3>Availability</h3>
 
                         <p>
                             <strong>Time Zone: </strong>
-                            {provider.timeZone}
+                            {provider.timeZone || "Not provided"}
                         </p>
 
-                        {provider.availability.map((slot, index) => (
+                        {/* Display availability */}
+
+                        {availability.map((slot, index) => (
 
                             <div
                                 className="availability-slot"
@@ -134,31 +164,39 @@ function ProviderProfile({ provider, onClose }) {
 
                         ))}
 
-                        {provider.availability.length === 0 && (
+                        {/* No availability message */}
+
+                        {availability.length === 0 && (
+
                             <p>Availability not provided.</p>
+
                         )}
 
-                        {/* Exchange Request Button */}
+                        {/* Send Exchange Request Button */}
 
                         <button
+                            type="button"
                             className="exchange-button"
                             onClick={openExchange}
-                            disabled={currentUser.id === provider.id}
+                            disabled={isCurrentUser || !provider.teach?.trim()}
                         >
                             Send Exchange Request
                         </button>
 
-                        {/* Self Request Message */}
+                        {/* Prevent self-request */}
 
-                        {currentUser.id === provider.id && (
+                        {isCurrentUser && (
+
                             <p className="exchange-error">
                                 You cannot send a request to yourself.
                             </p>
+
                         )}
 
                         {/* Close Profile Button */}
 
                         <button
+                            type="button"
                             className="close-button"
                             onClick={onClose}
                         >
