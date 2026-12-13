@@ -173,6 +173,7 @@ function ProviderSearch() {
 
                 <ProviderProfile
                     provider={selectedProvider}
+                    searchedSkill={search}
                     onClose={closeProfile}
                 />
 

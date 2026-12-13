@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import currentUser from "./currentUser";
+import currentUser, { refreshCurrentUser } from "./currentUser";
 
 import Header from "./components/Header";
 import Navbar from "./components/Navbar";
@@ -11,10 +12,24 @@ import ScheduledSessions from "./components/ScheduledSessions";
 import Register from "./components/Register";
 import Login from "./components/Login";
 
+// NEW - My Profile
+import MyProfile from "./components/MyProfile";
+
 function App() {
 
+    // Store logged-in user information
+    const [user, setUser] = useState(currentUser);
+
+    // NEW - Refresh user after profile update
+    function handleProfileUpdate() {
+
+        const updatedUser = refreshCurrentUser();
+
+        setUser(updatedUser);
+    }
+
     // If user is not logged in
-    if (!currentUser) {
+    if (!user) {
 
         return (
             <>
@@ -69,6 +84,17 @@ function App() {
                 <Route
                     path="/scheduled-sessions"
                     element={<ScheduledSessions />}
+                />
+
+                {/* NEW - My Profile Route */}
+
+                <Route
+                    path="/my-profile"
+                    element={
+                        <MyProfile
+                            onProfileUpdate={handleProfileUpdate}
+                        />
+                    }
                 />
 
                 <Route

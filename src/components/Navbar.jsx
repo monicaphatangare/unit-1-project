@@ -1,7 +1,6 @@
 import { NavLink } from "react-router-dom";
 import currentUser from "../currentUser";
 import { logoutUser } from "../utils/userStorage";
-
 import "./Navbar.css";
 
 function Navbar() {
@@ -31,6 +30,12 @@ function Navbar() {
 
             <NavLink to="/scheduled-sessions">
                 Scheduled Sessions
+            </NavLink>
+
+            {/* NEW - My Profile */}
+
+            <NavLink to="/my-profile">
+                My Profile
             </NavLink>
 
             {/* Display logged-in user */}

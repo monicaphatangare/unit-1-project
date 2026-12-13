@@ -11,10 +11,12 @@
     font-size: 14px;
 }
 
-/* Dropdown and Message */
+
+/* Dropdown, Input and Message */
 
 .exchange-container select,
-.exchange-container textarea {
+.exchange-container textarea,
+.exchange-container input {
     width: 100%;
     padding: 10px;
     margin-top: 8px;
@@ -22,11 +24,22 @@
     border-radius: 5px;
     font-family: inherit;
     font-size: 16px;
+    box-sizing: border-box;
 }
 
 .exchange-container textarea {
     resize: vertical;
 }
+
+
+/* Read-only Learning Skill */
+
+.exchange-container .readonly-skill {
+    background: #f0f0f0;
+    color: #555;
+    cursor: default;
+}
+
 
 /* Buttons */
 
@@ -47,17 +60,22 @@
     background: #666;
 }
 
+.send-button:disabled,
 .exchange-button:disabled {
     background: #aaa;
     cursor: not-allowed;
 }
 
-/* Messages */
+
+/* Error Message */
 
 .exchange-error {
     color: red;
     font-size: 14px;
 }
+
+
+/* Success Message */
 
 .exchange-success {
     color: green;

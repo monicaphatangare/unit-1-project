@@ -1,9 +1,29 @@
-import { getUsers, getCurrentUserId } from "./utils/userStorage";
+import {
+    getUsers,
+    getCurrentUserId
+} from "./utils/userStorage";
 
-const userId = getCurrentUserId();
+// Get current user from LocalStorage
+function getCurrentUser() {
 
-const currentUser = getUsers().find(
-    user => user.id === userId
-);
+    const userId = getCurrentUserId();
 
-export default currentUser;
+    const users = getUsers();
+
+    return users.find(user => user.id === userId);
+}
+
+// Store current user
+let currentUser = getCurrentUser();
+
+// NEW - Refresh current user after profile update
+function refreshCurrentUser() {
+
+    currentUser = getCurrentUser();
+
+    return currentUser;
+}
+
+export { refreshCurrentUser };
+
+export { currentUser as default };

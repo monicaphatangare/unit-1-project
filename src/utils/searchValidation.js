@@ -6,17 +6,17 @@ function validateSearch(value) {
         return "";
     }
 
-    // Maximum 50 characters
+    // Check maximum length
     if (value.length > 50) {
-        return "Search cannot exceed 50 characters.";
+        return "Maximum 50 characters are allowed.";
     }
 
-    // Do not allow leading or trailing spaces
+    // Check leading and trailing spaces
     if (value !== value.trim()) {
         return "Spaces are not allowed at the beginning or end.";
     }
 
-    // Allow .NET, including while the user is typing
+    // Allow .NET while typing
     if ([".", ".n", ".ne", ".net"].includes(value.toLowerCase())) {
         return "";
     }
@@ -36,8 +36,26 @@ function validateSearch(value) {
         return "Multiple consecutive spaces are not allowed.";
     }
 
-    // No validation error
     return "";
 }
+
+// NEW - Validate skill before adding to profile
+function validateSkill(value) {
+
+    // Skill cannot be empty
+    if (value.trim() === "") {
+        return "Please enter a skill.";
+    }
+
+    // Do not allow incomplete .NET skill
+    if ([".", ".n", ".ne"].includes(value.toLowerCase())) {
+        return "Please enter a complete skill name.";
+    }
+
+    // Reuse existing search validation
+    return validateSearch(value);
+}
+
+export { validateSkill };
 
 export default validateSearch;

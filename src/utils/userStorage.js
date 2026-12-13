@@ -10,7 +10,6 @@ function getRegisteredUsers() {
     return JSON.parse(data);
 }
 
-
 // Get user profiles without password information
 function getUsers() {
 
@@ -18,16 +17,13 @@ function getUsers() {
 
     return users.map(user => {
 
-        // Create a copy of the user
         const profile = { ...user };
 
-        // Remove password hash from the profile
         delete profile.passwordHash;
 
         return profile;
     });
 }
-
 
 // Convert password into a hash
 async function hashPassword(password) {
@@ -41,13 +37,11 @@ async function hashPassword(password) {
         .join("");
 }
 
-
-// Save new user in LocalStorage
+// Save new registered user
 function saveUser(user) {
 
     const users = getRegisteredUsers();
 
-    // Check whether email already exists
     const existingUser = users.find(
         u => u.email.toLowerCase() === user.email.toLowerCase()
     );
@@ -58,10 +52,8 @@ function saveUser(user) {
 
     } else {
 
-        // Add new user to the array
         users.push(user);
 
-        // Save updated users in LocalStorage
         localStorage.setItem(
             "registeredUsers",
             JSON.stringify(users)
@@ -71,42 +63,31 @@ function saveUser(user) {
     }
 }
 
-
 // Validate login password
 async function validateLogin(user, password) {
 
     const users = getRegisteredUsers();
 
-    // Find registered user by ID
     const registeredUser = users.find(
         u => u.id === user.id
     );
 
-    // Check whether user exists
     if (registeredUser) {
 
-        // Convert entered password into a hash
         const passwordHash = await hashPassword(password);
 
-        // Compare entered and stored password hashes
         if (registeredUser.passwordHash === passwordHash) {
-
             return true;
-
         } else {
-
             return false;
         }
 
     } else {
-
-        // User does not exist
         return false;
     }
 }
 
-
-// Save logged-in user's ID in LocalStorage
+// Save logged-in user's ID
 function loginUser(userId) {
 
     localStorage.setItem(
@@ -115,32 +96,74 @@ function loginUser(userId) {
     );
 }
 
-
-// Get logged-in user's ID from LocalStorage
+// Get logged-in user's ID
 function getCurrentUserId() {
 
     const data = localStorage.getItem("currentUserId");
 
     if (data === null) {
-
         return null;
-
     } else {
-
         return JSON.parse(data);
     }
 }
 
-
 // Logout user
 function logoutUser() {
 
-    // Remove only logged-in user's information
     localStorage.removeItem("currentUserId");
 }
 
+// NEW - Update logged-in user's profile
+function updateUserProfile(userId, profile) {
 
-// Export functions to use in other components
+    // User can update only their own profile
+    if (userId !== getCurrentUserId()) {
+        return false;
+    }
+
+    const users = getRegisteredUsers();
+
+    // Find user by ID
+    const user = users.find(u => u.id === userId);
+
+    if (user) {
+
+        // Update personal information
+        user.firstName = profile.firstName.trim();
+        user.lastName = profile.lastName.trim();
+
+        user.name = user.firstName + " " + user.lastName;
+
+        // Update professional information
+        user.designation = profile.designation;
+        user.location = profile.location;
+        user.bio = profile.bio;
+        user.linkedIn = profile.linkedIn;
+
+        // Update skills
+        user.teach = profile.teach;
+        user.learn = profile.learn;
+
+        // Update availability
+        user.timeZone = profile.timeZone;
+        user.availability = profile.availability;
+
+        // Save updated users in LocalStorage
+        localStorage.setItem(
+            "registeredUsers",
+            JSON.stringify(users)
+        );
+
+        return true;
+
+    } else {
+
+        return false;
+    }
+}
+
+// Export functions
 export {
     getRegisteredUsers,
     getUsers,
@@ -149,5 +172,6 @@ export {
     validateLogin,
     loginUser,
     getCurrentUserId,
-    logoutUser
+    logoutUser,
+    updateUserProfile
 };
