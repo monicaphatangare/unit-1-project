@@ -1,0 +1,313 @@
+/* Main Home Page Container */
+
+.home-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* Welcome Section */
+
+.home-intro {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 45px;
+    background: linear-gradient(135deg, #e0ecff, #f0f5ff);
+    border-radius: 12px;
+    animation: fade-in 0.5s ease;
+}
+
+.home-content {
+    flex: 2;
+}
+
+.home-tagline {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.home-content h1 {
+    font-size: 42px;
+    color: #172554;
+    margin: 15px 0;
+}
+
+.home-content p {
+    line-height: 1.7;
+}
+
+/* Links styled as buttons */
+
+.home-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.home-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #2563eb;
+    color: white;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.home-button:hover {
+    background: #1d4ed8;
+}
+
+.home-button.secondary {
+    background: white;
+    color: #2563eb;
+}
+
+.home-button.secondary:hover {
+    background: #e0ecff;
+}
+
+/* Skill Exchange Illustration */
+
+.home-illustration {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.illustration-skill {
+    background: white;
+    font-size: 30px;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #dbe4ef;
+}
+
+.handshake-circle {
+    grid-column: span 2;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 10px solid #cbdcff;
+    border-radius: 50%;
+    font-size: 65px;
+}
+
+/* Features Section */
+
+.home-features {
+    text-align: center;
+    padding: 35px 0;
+}
+
+.home-features h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.section-description {
+    color: #64748b;
+}
+
+/* Display four feature cards per row */
+
+.home-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+    margin-top: 25px;
+}
+
+.home-steps li {
+    background: white;
+    padding: 25px 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px #e2e8f0;
+    transition: transform 0.2s;
+}
+
+/* Move cards slightly upwards on hover */
+
+.home-steps li:hover {
+    transform: translateY(-5px);
+    border-color: #2563eb;
+}
+
+.feature-icon {
+    display: inline-block;
+    background: #e8eef8;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 30px;
+}
+
+.step-number {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.home-steps h3 {
+    font-size: 18px;
+}
+
+.home-steps p {
+    line-height: 1.6;
+}
+
+/* Benefits Section */
+
+.home-benefits {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 30px;
+}
+
+.home-benefits h2 {
+    text-align: center;
+}
+
+.benefits-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    list-style: none;
+    padding: 0;
+}
+
+.benefits-list li {
+    padding: 12px;
+    background: #f5f7fa;
+    border-radius: 6px;
+}
+
+.benefits-list span {
+    color: green;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+/* Bottom Section */
+
+.home-bottom {
+    text-align: center;
+    background: #2563eb;
+    color: white;
+    padding: 35px 20px;
+    border-radius: 10px;
+}
+
+.home-bottom h2 {
+    margin-top: 0;
+}
+
+.home-bottom .home-button {
+    background: white;
+    color: #2563eb;
+    margin-top: 10px;
+}
+
+.home-bottom .home-button:hover {
+    background: #e0ecff;
+}
+
+/* Simple Fade-in Animation */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Respect user's accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .home-intro {
+        animation: none;
+    }
+
+    .home-steps li {
+        transition: none;
+    }
+
+    .home-steps li:hover {
+        transform: none;
+    }
+}
+
+/* Tablet - Two feature cards per row */
+
+@media (max-width: 1024px) {
+    .home-intro {
+        padding: 30px;
+    }
+
+    .home-content h1 {
+        font-size: 34px;
+    }
+
+    .home-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile - Stack content vertically */
+
+@media (max-width: 600px) {
+    .home-container {
+        padding: 15px;
+    }
+
+    .home-intro {
+        flex-direction: column;
+        text-align: center;
+        padding: 25px 15px;
+    }
+
+    .home-content h1 {
+        font-size: 28px;
+    }
+
+    .home-actions {
+        justify-content: center;
+    }
+
+    .home-steps,
+    .benefits-list {
+        grid-template-columns: 1fr;
+    }
+
+    .handshake-circle {
+        width: 120px;
+        height: 120px;
+        font-size: 50px;
+    }
+
+    .illustration-skill {
+        font-size: 24px;
+    }
+
+    .home-features h2 {
+        font-size: 24px;
+    }
+}

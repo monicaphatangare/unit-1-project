@@ -1,23 +1,35 @@
+// Shows upcoming learning and teaching sessions and session history.
+
 import { useState, useEffect } from "react";
-import { getUsers } from "../utils/userStorage";
 import currentUser from "../currentUser";
-import { getRequests, getSessionEndTime } from "../utils/exchangeRequest";
-import { getSessions, cancelSession, rescheduleSession, isActiveExchange } from "../utils/sessionStorage";
+import { getUsers } from "../utils/userStorage";
+
+import {
+    getRequests,
+    getSessionEndTime
+} from "../utils/exchangeRequest";
+
+import {
+    getSessions,
+    cancelSession,
+    rescheduleSession,
+    isActiveExchange
+} from "../utils/sessionStorage";
+
+import ConfirmModal from "./ConfirmModal";
 import ProviderProfile from "./ProviderProfile";
+
 import "./ScheduledSessions.css";
 
 function ScheduledSessions() {
-
-    const providers = getUsers();
-
-    // Store sessions
-    const [sessions, setSessions] = useState(getSessions());
+    // Store saved learning sessions
+    const [sessions, setSessions] = useState(getSessions);
 
     // Store selected provider and session
     const [selectedProvider, setSelectedProvider] = useState(null);
     const [selectedSession, setSelectedSession] = useState(null);
 
-    // Rescheduling information
+    // Store rescheduling form values
     const [date, setDate] = useState("");
     const [time, setTime] = useState("");
     const [duration, setDuration] = useState("");
@@ -26,111 +38,107 @@ function ScheduledSessions() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    // Refresh sessions every 30 seconds
+    // Control confirmation modals
+    const [cancelId, setCancelId] = useState(null);
+    const [confirmReschedule, setConfirmReschedule] = useState(false);
+
+    // Refresh sessions every 30 seconds.
+    // Ended sessions automatically move to history.
     useEffect(() => {
-
-        const interval = setInterval(() => {
-
+        const timer = setInterval(() => {
             setSessions(getSessions());
-
         }, 30000);
 
-        return () => clearInterval(interval);
-
+        // Stop timer when component is removed
+        return () => clearInterval(timer);
     }, []);
 
-    // Check whether a session has ended
-    function hasSessionEnded(session) {
+    // Get registered users and exchange requests
+    const providers = getUsers();
+    const requests = getRequests();
 
+    // Check whether a session has ended
+    function hasEnded(session) {
         return getSessionEndTime(session) <= Date.now();
     }
 
-    // Get current user's sessions
+    // Get session start time for sorting
+    function start(session) {
+        return new Date(
+            session.date + "T" + session.time
+        ).getTime();
+    }
+
+    // Get sessions associated with logged-in user
     const mySessions = sessions.filter(
-        (session) =>
-            session.teacherId === currentUser.id ||
-            session.learnerId === currentUser.id
+        session =>
+            session.learnerId === currentUser.id ||
+            session.teacherId === currentUser.id
     );
 
-    // Get upcoming and in-progress sessions
-    const upcomingSessions = mySessions.filter(
-        (session) =>
+    // Get unfinished scheduled sessions
+    // Sort earliest sessions first
+    const upcoming = mySessions.filter(
+        session =>
             session.status === "Scheduled" &&
-            !hasSessionEnded(session)
+            !hasEnded(session)
+    ).sort((a, b) => start(a) - start(b));
+
+    // Get upcoming learning sessions
+    const learning = upcoming.filter(
+        session => session.learnerId === currentUser.id
     );
 
-    // Sort upcoming sessions
-    upcomingSessions.sort((a, b) =>
-        new Date(a.date + "T" + a.time) -
-        new Date(b.date + "T" + b.time)
+    // Get upcoming teaching sessions
+    const teaching = upcoming.filter(
+        session => session.teacherId === currentUser.id
     );
 
-    // Learning sessions
-    const learningSessions = upcomingSessions.filter(
-        (session) => session.learnerId === currentUser.id
-    );
-
-    // Teaching sessions
-    const teachingSessions = upcomingSessions.filter(
-        (session) => session.teacherId === currentUser.id
-    );
-
-    // Move ended or cancelled sessions to history
-    const sessionHistory = mySessions.filter(
-        (session) =>
+    // Get cancelled and ended sessions
+    // Sort latest sessions first
+    const history = mySessions.filter(
+        session =>
             session.status === "Cancelled" ||
             session.status === "Completed" ||
-            hasSessionEnded(session)
-    );
+            hasEnded(session)
+    ).sort((a, b) => start(b) - start(a));
 
-    // Sort session history
-    sessionHistory.sort((a, b) =>
-        new Date(b.date + "T" + b.time) -
-        new Date(a.date + "T" + a.time)
-    );
-
-    // Cancel session
+    // Open confirmation modal before cancelling session
     function handleCancel(session) {
+        setCancelId(session.id);
+    }
 
-        setMessage("");
-
-        const confirmed = window.confirm(
-            "Are you sure you want to cancel this session?"
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
+    // Cancel individual session after confirmation
+    function confirmCancel() {
         try {
-
-            const cancelled = cancelSession(
-                session.id,
+            const saved = cancelSession(
+                cancelId,
                 currentUser.id
             );
 
+            // Refresh session list
             setSessions(getSessions());
 
-            if (cancelled) {
-
-                setMessage("Session cancelled successfully!");
-
+            if (saved) {
+                setMessage("Session cancelled successfully.");
             } else {
-
                 setMessage("Unable to cancel session.");
             }
-
         } catch {
-
-            setMessage("Unable to save session.");
+            setMessage(
+                "Unable to cancel session. Please try again."
+            );
         }
+
+        // Close confirmation modal
+        setCancelId(null);
     }
 
-    // Open rescheduling form
+    // Open reschedule form
     function openReschedule(session) {
-
         setSelectedSession(session);
 
+        // Populate existing session information
         setDate(session.date);
         setTime(session.time);
         setDuration(String(session.duration));
@@ -139,48 +147,36 @@ function ScheduledSessions() {
         setMessage("");
     }
 
-    // Close rescheduling form
-    function closeReschedule() {
-
-        setSelectedSession(null);
-        setError("");
-    }
-
-    // Reschedule session
+    // Validate new session information
     function handleReschedule(event) {
-
         event.preventDefault();
-
         setError("");
 
-        // Validate required fields
-        if (date === "" || time === "" || duration === "") {
-
-            setError("Please select date, time and duration.");
-            return;
-        }
-
-        // Validate new date and time
         const newDate = new Date(date + "T" + time);
 
-        if (isNaN(newDate.getTime()) || newDate <= new Date()) {
+        // Validate required fields, duration and future date
+        if (!date ||
+            !time ||
+            ![30, 60, 90, 120].includes(Number(duration)) ||
+            !(newDate.getTime() > Date.now())) {
 
-            setError("Please select a future date and time.");
+            setError(
+                "Select a valid future date, time and duration."
+            );
+
             return;
         }
 
-        // Ask for confirmation
-        const confirmed = window.confirm(
-            "Are you sure you want to reschedule this session?"
-        );
+        // Open reschedule confirmation modal
+        setConfirmReschedule(true);
+    }
 
-        if (!confirmed) {
-            return;
-        }
+    // Save updated session after confirmation
+    function saveReschedule() {
+        setConfirmReschedule(false);
 
         try {
-
-            const updated = rescheduleSession(
+            const saved = rescheduleSession(
                 selectedSession.id,
                 currentUser.id,
                 date,
@@ -188,380 +184,345 @@ function ScheduledSessions() {
                 duration
             );
 
-            setSessions(getSessions());
+            if (saved) {
+                // Refresh session list
+                setSessions(getSessions());
 
-            if (updated) {
+                // Close reschedule form
+                setSelectedSession(null);
 
-                setMessage("Session rescheduled successfully!");
-                closeReschedule();
-
+                setMessage(
+                    "Session rescheduled successfully."
+                );
             } else {
-
-                setError("Unable to reschedule session.");
+                setError("Unable to reschedule this session.");
             }
-
         } catch {
-
-            setError("Unable to save session.");
+            setError(
+                "Unable to save session. Please try again."
+            );
         }
     }
 
-    // Display session card
+    // Display an individual session card
     function displaySession(session) {
+        // Determine current user's role
+        const isLearner =
+            session.learnerId === currentUser.id;
 
-        // Find learning partner
-        let partnerId;
-
-        if (session.learnerId === currentUser.id) {
-
-            partnerId = session.teacherId;
-
-        } else {
-
-            partnerId = session.learnerId;
-        }
-
+        // Identify the other participant
         const partner = providers.find(
-            (provider) => provider.id === partnerId
+            user => user.id === (
+                isLearner
+                    ? session.teacherId
+                    : session.learnerId
+            )
         );
 
         // Find related exchange request
-        const request = getRequests().find(
-            (request) =>
-                request.id === session.exchangeRequestId
+        const request = requests.find(
+            r => r.id === session.exchangeRequestId
         );
 
-        // Display Ended status when session time has passed
-        let displayStatus = session.status;
-
-        if (session.status === "Scheduled" &&
-            hasSessionEnded(session)) {
-
-            displayStatus = "Ended";
-        }
+        // Calculate Ended status based on session end time
+        const status =
+            session.status === "Scheduled" && hasEnded(session)
+                ? "Ended"
+                : session.status;
 
         return (
             <div className="session-card" key={session.id}>
 
-                {/* Partner Picture */}
+                {/* Partner avatar */}
 
-                {partner && partner.profilePicture ? (
+                <div className="provider-avatar">
+                    {(partner?.name || "?").charAt(0)}
+                </div>
 
-                    <img
-                        className="sender-picture"
-                        src={partner.profilePicture}
-                        alt={partner.name}
-                    />
-
-                ) : (
-
-                    <div className="provider-avatar">
-                        {partner ? partner.name.charAt(0) : "?"}
-                    </div>
-
-                )}
-
-                {/* Partner Name */}
+                {/* Partner name */}
 
                 <h3>
-                    {partner ? partner.name : "Unknown member"}
+                    {partner?.name || "Unknown member"}
                 </h3>
 
-                <p>
-                    <strong>Your Role: </strong>
+                {/* Current user role */}
 
-                    {session.learnerId === currentUser.id
-                        ? "Learner"
-                        : "Teacher"}
+                <p>
+                    <strong>Role: </strong>
+                    {isLearner ? "Learner" : "Teacher"}
                 </p>
+
+                {/* Session skill */}
 
                 <p>
                     <strong>Skill: </strong>
                     {session.skill}
                 </p>
 
+                {/* Session date */}
+
                 <p>
                     <strong>Date: </strong>
                     {session.date}
                 </p>
 
+                {/* Session start time */}
+
                 <p>
-                    <strong>Start Time: </strong>
+                    <strong>Time: </strong>
                     {session.time}
                 </p>
+
+                {/* Session duration */}
 
                 <p>
                     <strong>Duration: </strong>
                     {session.duration} minutes
                 </p>
 
-                <p>
-                    <strong>Session Status: </strong>
+                {/* Session status */}
 
-                    <span className={displayStatus.toLowerCase()}>
-                        {displayStatus}
+                <p>
+                    <strong>Status: </strong>
+
+                    <span className={status.toLowerCase()}>
+                        {status}
                     </span>
                 </p>
 
-                {/* Exchange Request Status */}
+                {/* Related exchange status */}
 
-                {request && (
+                <p>
+                    <strong>Exchange Status: </strong>
+                    {request?.status || "Unknown"}
+                </p>
 
-                    <p>
-                        <strong>Exchange Status: </strong>
-                        {request.status}
-                    </p>
-
-                )}
-
-                {/* Session Description */}
+                {/* Optional session description */}
 
                 {session.description && (
-
                     <p>
                         <strong>Description: </strong>
                         {session.description}
                     </p>
-
                 )}
 
-                {/* View Profile */}
+                {/* View partner profile */}
 
                 {partner && (
-
                     <button
+                        type="button"
                         className="profile-button"
                         onClick={() => setSelectedProvider(partner)}
                     >
                         View Profile
                     </button>
-
                 )}
 
-                {/* NEW - Cancel and Reschedule only active sessions */}
+                {/* Manage only unfinished scheduled sessions */}
 
-                {session.status === "Scheduled" &&
-                    !hasSessionEnded(session) &&
+                {status === "Scheduled" &&
                     isActiveExchange(session.exchangeRequestId) && (
 
-                    <div className="session-actions">
+                        <div className="session-actions">
 
-                        <button
-                            className="reschedule-button"
-                            onClick={() => openReschedule(session)}
-                        >
-                            Reschedule
-                        </button>
+                            {/* Reschedule session */}
 
-                        <button
-                            className="cancel-session-button"
-                            onClick={() => handleCancel(session)}
-                        >
-                            Cancel Session
-                        </button>
+                            <button
+                                type="button"
+                                className="reschedule-button"
+                                onClick={() => openReschedule(session)}
+                            >
+                                Reschedule
+                            </button>
 
-                    </div>
+                            {/* Cancel individual session */}
 
+                            <button
+                                type="button"
+                                className="cancel-session-button"
+                                onClick={() => handleCancel(session)}
+                            >
+                                Cancel Session
+                            </button>
+
+                        </div>
                 )}
-
             </div>
         );
     }
 
-    return (
-        <main className="sessions-container">
+    // Reuse the same layout for learning, teaching and history
+    function section(title, items) {
+        return (
+            <>
+                <h2>{title} ({items.length})</h2>
 
+                {items.length === 0 && (
+                    <p>No sessions.</p>
+                )}
+
+                <div className="session-grid">
+                    {items.map(displaySession)}
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <div className="sessions-container">
             <h1>Scheduled Sessions</h1>
 
-            <p>View your learning and teaching sessions.</p>
+            {/* Display confirmation message */}
 
-            {/* Confirmation Message */}
-
-            {message && <p role="status">{message}</p>}
-
-            {/* Learning Sessions */}
-
-            <h2>
-                Learning Sessions ({learningSessions.length})
-            </h2>
-
-            {learningSessions.length === 0 && (
-                <p>No active learning sessions.</p>
+            {message && (
+                <p role="status">{message}</p>
             )}
 
-            <div className="session-grid">
-                {learningSessions.map(displaySession)}
-            </div>
+            {/* Upcoming learning sessions */}
 
-            {/* Teaching Sessions */}
-
-            <h2>
-                Teaching Sessions ({teachingSessions.length})
-            </h2>
-
-            {teachingSessions.length === 0 && (
-                <p>No active teaching sessions.</p>
+            {section(
+                "Upcoming Learning Sessions",
+                learning
             )}
 
-            <div className="session-grid">
-                {teachingSessions.map(displaySession)}
-            </div>
+            {/* Upcoming teaching sessions */}
 
-            {/* Session History */}
-
-            <h2>
-                Session History ({sessionHistory.length})
-            </h2>
-
-            {sessionHistory.length === 0 && (
-                <p>No session history available.</p>
+            {section(
+                "Upcoming Teaching Sessions",
+                teaching
             )}
 
-            <div className="session-grid">
-                {sessionHistory.map(displaySession)}
-            </div>
+            {/* Session history */}
 
-            {/* Rescheduling Form */}
+            {section("Session History", history)}
 
-            {selectedSession !== null && (
+            {/* Display selected partner profile */}
 
+            {selectedProvider && (
+                <ProviderProfile
+                    provider={selectedProvider}
+                    onClose={() => setSelectedProvider(null)}
+                />
+            )}
+
+            {/* Reschedule session form */}
+
+            {selectedSession && (
                 <div className="modal-overlay">
-
                     <div
                         className="profile-modal"
                         role="dialog"
                         aria-modal="true"
                         aria-label="Reschedule Session"
                     >
+                        <h2>Reschedule Session</h2>
 
                         <form
                             className="session-form"
                             onSubmit={handleReschedule}
                         >
+                            {/* New session date */}
 
-                            <h2>Reschedule Session</h2>
-
-                            <p>
-                                <strong>Skill: </strong>
-                                {selectedSession.skill}
-                            </p>
-
-                            {/* New Date */}
-
-                            <label htmlFor="newDate">
-                                New Date
+                            <label htmlFor="reschedule-date">
+                                Date
                             </label>
 
                             <input
-                                id="newDate"
+                                id="reschedule-date"
                                 type="date"
                                 value={date}
-                                onChange={(event) =>
-                                    setDate(event.target.value)
-                                }
+                                onChange={e => setDate(e.target.value)}
                                 required
                             />
 
-                            {/* New Time */}
+                            {/* New session time */}
 
-                            <label htmlFor="newTime">
-                                New Start Time
+                            <label htmlFor="reschedule-time">
+                                Time
                             </label>
 
                             <input
-                                id="newTime"
+                                id="reschedule-time"
                                 type="time"
                                 value={time}
-                                onChange={(event) =>
-                                    setTime(event.target.value)
-                                }
+                                onChange={e => setTime(e.target.value)}
                                 required
                             />
 
-                            {/* Duration */}
+                            {/* New session duration */}
 
-                            <label htmlFor="newDuration">
+                            <label htmlFor="reschedule-duration">
                                 Duration
                             </label>
 
                             <select
-                                id="newDuration"
+                                id="reschedule-duration"
                                 value={duration}
-                                onChange={(event) =>
-                                    setDuration(event.target.value)
-                                }
-                                required
+                                onChange={e => setDuration(e.target.value)}
                             >
-
-                                <option value="">
-                                    Select Duration
-                                </option>
-
-                                <option value="30">
-                                    30 Minutes
-                                </option>
-
-                                <option value="60">
-                                    1 Hour
-                                </option>
-
-                                <option value="90">
-                                    1.5 Hours
-                                </option>
-
-                                <option value="120">
-                                    2 Hours
-                                </option>
-
+                                {[30, 60, 90, 120].map(d => (
+                                    <option key={d} value={d}>
+                                        {d} minutes
+                                    </option>
+                                ))}
                             </select>
 
-                            {/* Error Message */}
+                            {/* Display validation error */}
 
                             {error && (
-                                <p className="session-error">
+                                <p
+                                    className="session-error"
+                                    role="alert"
+                                >
                                     {error}
                                 </p>
                             )}
 
-                            {/* Confirm Reschedule */}
+                            {/* Save rescheduled session */}
 
                             <button
                                 type="submit"
                                 className="reschedule-button"
                             >
-                                Confirm Reschedule
+                                Save Changes
                             </button>
 
-                            {/* Close Form */}
+                            {/* Close form without saving */}
 
                             <button
                                 type="button"
                                 className="keep-session-button"
-                                onClick={closeReschedule}
+                                onClick={() => setSelectedSession(null)}
                             >
                                 Cancel
                             </button>
-
                         </form>
-
                     </div>
-
                 </div>
-
             )}
 
-            {/* Partner Profile */}
+            {/* Confirmation modal for session cancellation */}
 
-            {selectedProvider !== null && (
-
-                <ProviderProfile
-                    provider={selectedProvider}
-                    onClose={() => setSelectedProvider(null)}
+            {cancelId !== null && (
+                <ConfirmModal
+                    title="Cancel Session"
+                    message="Cancel this learning session?"
+                    onConfirm={confirmCancel}
+                    onClose={() => setCancelId(null)}
                 />
-
             )}
 
-        </main>
+            {/* Confirmation modal for rescheduling */}
+
+            {confirmReschedule && (
+                <ConfirmModal
+                    title="Reschedule Session"
+                    message="Save the new date, time and duration?"
+                    onConfirm={saveReschedule}
+                    onClose={() => setConfirmReschedule(false)}
+                />
+            )}
+        </div>
     );
 }
 

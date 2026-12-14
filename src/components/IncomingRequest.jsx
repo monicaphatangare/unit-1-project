@@ -1,15 +1,23 @@
+// Shows incoming requests and allows providers to accept or reject them.
+
 import { useState } from "react";
 import { getUsers } from "../utils/userStorage";
 import currentUser from "../currentUser";
-import { getRequests, updateRequestStatus } from "../utils/exchangeRequest";
+
+import {
+    getRequests,
+    updateRequestStatus
+} from "../utils/exchangeRequest";
+
 import ProviderProfile from "./ProviderProfile";
+
 import "./IncomingRequest.css";
 
 function IncomingRequest() {
-
+    // Get registered users
     const providers = getUsers();
 
-    // Store requests
+    // Store exchange requests
     const [requests, setRequests] = useState(getRequests());
 
     // Store selected provider
@@ -18,61 +26,53 @@ function IncomingRequest() {
     // Store confirmation message
     const [message, setMessage] = useState("");
 
-    // Filter incoming requests
+    // Get requests received by current user
     const incomingRequests = requests.filter(
-        (request) => request.receiverId === currentUser.id
+        request => request.receiverId === currentUser.id
     );
 
-    // Filter pending requests
+    // Get pending requests
     const pendingRequests = incomingRequests.filter(
-        (request) => request.status === "Pending"
+        request => request.status === "Pending"
     );
 
-    // Filter processed requests
+    // Get processed requests
     const processedRequests = incomingRequests.filter(
-        (request) =>
-            request.status === "Accepted" ||
-            request.status === "Rejected"
+        request => request.status !== "Pending"
     );
 
-    // Completed requests
-    const completedRequests = incomingRequests.filter(
-        (request) => request.status === "Completed"
-    );
-
-    // Accept or reject request
+    // Accept or reject incoming request
     function handleRequest(requestId, status) {
-
         const updated = updateRequestStatus(
             requestId,
             currentUser.id,
             status
         );
 
-        setRequests(getRequests());
-
         if (updated) {
+            setRequests(getRequests());
 
             setMessage(
                 "Request " + status.toLowerCase() + " successfully."
             );
-
         } else {
+            setRequests(getRequests());
+
             setMessage("Unable to update request.");
         }
     }
 
-    // Display request card
+    // Display individual request card
     function displayRequest(request) {
-
+        // Find sender information
         const sender = providers.find(
-            (provider) => provider.id === request.senderId
+            provider => provider.id === request.senderId
         );
 
         return (
             <div className="request-card" key={request.id}>
 
-                {/* Sender Avatar */}
+                {/* Sender avatar */}
 
                 {sender && sender.profilePicture ? (
                     <img
@@ -86,11 +86,11 @@ function IncomingRequest() {
                     </div>
                 )}
 
-                {/* Sender Name */}
+                {/* Sender name */}
 
-                <h2>
+                <h3>
                     {sender ? sender.name : "Unknown member"}
-                </h2>
+                </h3>
 
                 <p>
                     <strong>Offering to Teach: </strong>
@@ -102,6 +102,8 @@ function IncomingRequest() {
                     {request.skillToLearn}
                 </p>
 
+                {/* Optional message */}
+
                 {request.message && (
                     <p>
                         <strong>Message: </strong>
@@ -111,8 +113,13 @@ function IncomingRequest() {
 
                 <p>
                     <strong>Date: </strong>
-                    {new Date(request.createdDate).toLocaleDateString()}
+
+                    {new Date(
+                        request.createdDate
+                    ).toLocaleDateString()}
                 </p>
+
+                {/* Request status */}
 
                 <p>
                     <strong>Status: </strong>
@@ -122,17 +129,7 @@ function IncomingRequest() {
                     </span>
                 </p>
 
-                {/* Completed exchange */}
-
-                {request.status === "Completed" && (
-
-                    <p className="completed">
-                        Skill exchange completed by learner.
-                    </p>
-
-                )}
-
-                {/* View Profile */}
+                {/* View sender profile */}
 
                 {sender && (
                     <button
@@ -143,12 +140,10 @@ function IncomingRequest() {
                     </button>
                 )}
 
-                {/* Accept and Reject Buttons */}
+                {/* Accept or reject pending requests */}
 
                 {request.status === "Pending" && (
-
                     <div className="request-actions">
-
                         <button
                             className="accept-button"
                             onClick={() =>
@@ -166,21 +161,63 @@ function IncomingRequest() {
                         >
                             Reject
                         </button>
-
                     </div>
-
                 )}
 
+                {/* Completed exchange information */}
+
+                {request.status === "Completed" && (
+                    <p className="completed">
+                        Exchange completed successfully.
+
+                        {" "}
+
+                        {request.completedDate &&
+                            new Date(
+                                request.completedDate
+                            ).toLocaleDateString()}
+                    </p>
+                )}
+
+                {/* Retain previously cancelled exchange history */}
+
+                {request.status === "Cancelled" && (
+                    <>
+                        <p className="cancelled">
+                            Exchange cancelled.
+
+                            {" "}
+
+                            {request.cancelledDate &&
+                                new Date(
+                                    request.cancelledDate
+                                ).toLocaleDateString()}
+                        </p>
+
+                        <p>
+                            Cancelled by: {
+                                request.cancelledBy === currentUser.id
+                                    ? "You"
+                                    : providers.find(
+                                        u => u.id === request.cancelledBy
+                                    )?.name || "Other participant"
+                            }
+                        </p>
+                    </>
+                )}
             </div>
         );
     }
 
     return (
         <div className="incoming-container">
-
             <h1>Incoming Requests</h1>
 
-            {message && <p role="status">{message}</p>}
+            {/* Confirmation message */}
+
+            {message && (
+                <p role="status">{message}</p>
+            )}
 
             {incomingRequests.length === 0 && (
                 <p>You have no incoming requests.</p>
@@ -188,7 +225,9 @@ function IncomingRequest() {
 
             {/* Pending Requests */}
 
-            <h2>Pending Requests ({pendingRequests.length})</h2>
+            <h2>
+                Pending Requests ({pendingRequests.length})
+            </h2>
 
             {pendingRequests.length === 0 && (
                 <p>No pending requests.</p>
@@ -200,7 +239,9 @@ function IncomingRequest() {
 
             {/* Processed Requests */}
 
-            <h2>Processed Requests ({processedRequests.length})</h2>
+            <h2>
+                Processed Requests ({processedRequests.length})
+            </h2>
 
             {processedRequests.length === 0 && (
                 <p>No processed requests.</p>
@@ -210,29 +251,14 @@ function IncomingRequest() {
                 {processedRequests.map(displayRequest)}
             </div>
 
-            {/* Completed Requests */}
-
-            <h2>Completed Requests ({completedRequests.length})</h2>
-
-            {completedRequests.length === 0 && (
-                <p>No completed requests.</p>
-            )}
-
-            <div className="request-grid">
-                {completedRequests.map(displayRequest)}
-            </div>
-
-            {/* Provider Profile */}
+            {/* Display selected profile */}
 
             {selectedProvider !== null && (
-
                 <ProviderProfile
                     provider={selectedProvider}
                     onClose={() => setSelectedProvider(null)}
                 />
-
             )}
-
         </div>
     );
 }

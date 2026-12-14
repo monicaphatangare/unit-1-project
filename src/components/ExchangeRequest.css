@@ -1,8 +1,10 @@
-/* Exchange Request Form */
+/* Exchange request form */
 
 .exchange-container h2 {
     margin-top: 0;
 }
+
+/* Form labels */
 
 .exchange-container label {
     display: block;
@@ -11,7 +13,7 @@
     font-size: 14px;
 }
 
-/* Dropdown and Message */
+/* Dropdown and message */
 
 .exchange-container select,
 .exchange-container textarea {
@@ -26,6 +28,19 @@
 
 .exchange-container textarea {
     resize: vertical;
+}
+
+/* Read-only learning skill */
+
+.exchange-container .readonly-skill {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #f0f0f0;
+    font-size: 16px;
+    box-sizing: border-box;
 }
 
 /* Buttons */
@@ -47,17 +62,22 @@
     background: #666;
 }
 
+/* Disabled buttons */
+
+.send-button:disabled,
 .exchange-button:disabled {
     background: #aaa;
     cursor: not-allowed;
 }
 
-/* Messages */
+/* Error message */
 
 .exchange-error {
     color: red;
     font-size: 14px;
 }
+
+/* Success message */
 
 .exchange-success {
     color: green;

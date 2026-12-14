@@ -1,0 +1,63 @@
+/* SkillBridge branding */
+
+.skillbridge-header {
+    background: #ffffff;
+    padding: 22px 15px;
+    text-align: center;
+    border-bottom: 1px solid #dbe4ef;
+}
+
+.skillbridge-header .brand-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #263548;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+/* Handshake icon */
+
+.skillbridge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    width: 42px;
+    height: 42px;
+    background: #e8eef8;
+    border-radius: 10px;
+}
+
+.brand-accent {
+    color: #2563eb;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .skillbridge-header .brand-title {
+        font-size: 32px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .skillbridge-header {
+        padding: 15px;
+    }
+
+    .skillbridge-header .brand-title {
+        font-size: 27px;
+    }
+
+    .skillbridge-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 21px;
+    }
+}

@@ -1,9 +1,34 @@
-import { getUsers, getCurrentUserId } from "./utils/userStorage";
+// Loads the profile of the currently logged-in user.
 
-const userId = getCurrentUserId();
+import {
+    getUsers,
+    getCurrentUserId
+} from "./utils/userStorage";
 
-const currentUser = getUsers().find(
-    user => user.id === userId
-);
+// Find the profile using the saved login ID.
 
-export default currentUser;
+function getCurrentUser() {
+    const userId = getCurrentUserId();
+    const users = getUsers();
+
+    const user = users.find(item => item.id === userId);
+
+    if (user) {
+        return user;
+    } else {
+        return null;
+    }
+}
+
+// Shared logged-in user information
+
+let currentUser = getCurrentUser();
+
+// Reload profile information after a successful edit.
+
+function refreshCurrentUser() {
+    currentUser = getCurrentUser();
+    return currentUser;
+}
+
+export { refreshCurrentUser, currentUser as default };

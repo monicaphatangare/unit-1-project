@@ -1,17 +1,4 @@
-/* Common Styles */
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f5f7fa;
-    color: #263548;
-}
-
-/* Discover Container */
+/* Discover Partners page */
 
 .discover-container {
     max-width: 1200px;
@@ -19,7 +6,7 @@ body {
     padding: 20px;
 }
 
-/* Search Box */
+/* Search input */
 
 .search-input {
     width: 100%;
@@ -29,14 +16,12 @@ body {
     font-size: 16px;
 }
 
-/* Search Error */
-
 .search-error {
     color: red;
     font-size: 14px;
 }
 
-/* Provider Grid */
+/* Display three provider cards per row */
 
 .provider-grid {
     display: grid;
@@ -44,7 +29,7 @@ body {
     gap: 20px;
 }
 
-/* Provider Card */
+/* Provider card */
 
 .discover-container .provider-card {
     display: flex;
@@ -62,14 +47,14 @@ body {
     margin-bottom: 5px;
 }
 
-/* Profession */
+/* Provider designation */
 
 .designation {
     color: #666;
     margin-top: 0;
 }
 
-/* Provider Avatar */
+/* Circular avatar */
 
 .provider-avatar {
     width: 55px;
@@ -83,7 +68,7 @@ body {
     font-weight: bold;
 }
 
-/* Buttons */
+/* Profile buttons */
 
 .profile-button,
 .close-button {
@@ -109,14 +94,14 @@ body {
     background: #1d4ed8;
 }
 
-/* No Results */
+/* No results message */
 
 .no-results {
     text-align: center;
     color: #666;
 }
 
-/* Modal Background */
+/* Dark background behind profile popup */
 
 .modal-overlay {
     position: fixed;
@@ -128,7 +113,7 @@ body {
     z-index: 1000;
 }
 
-/* Profile Popup */
+/* Profile popup */
 
 .profile-modal {
     background: white;
@@ -141,7 +126,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* Provider Availability */
+/* Provider availability */
 
 .availability-slot {
     background: #f5f7fa;
@@ -150,19 +135,17 @@ body {
     border-radius: 5px;
 }
 
-/* Tablet */
+/* Tablet - Two columns */
 
 @media (max-width: 1024px) {
-
     .provider-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* Mobile */
+/* Mobile - One column */
 
 @media (max-width: 600px) {
-
     .provider-grid {
         grid-template-columns: 1fr;
     }

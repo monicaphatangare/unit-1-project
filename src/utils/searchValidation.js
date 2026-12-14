@@ -1,22 +1,22 @@
-// Validate search input
-function validateSearch(value) {
+// Validate search input as the user types
 
+function validateSearch(value) {
     // Allow empty search
     if (value === "") {
         return "";
     }
 
-    // Maximum 50 characters
+    // Check maximum length
     if (value.length > 50) {
-        return "Search cannot exceed 50 characters.";
+        return "Maximum 50 characters are allowed.";
     }
 
-    // Do not allow leading or trailing spaces
+    // Prevent leading and trailing spaces
     if (value !== value.trim()) {
         return "Spaces are not allowed at the beginning or end.";
     }
 
-    // Allow .NET, including while the user is typing
+    // Allow .NET and its partial spelling while typing
     if ([".", ".n", ".ne", ".net"].includes(value.toLowerCase())) {
         return "";
     }
@@ -26,18 +26,39 @@ function validateSearch(value) {
         return "Search must start with a letter.";
     }
 
-    // Allow only letters, numbers, spaces, #, . and +
+    // Allow letters, numbers and selected special characters
     if (/[^a-zA-Z0-9 #.+]/.test(value)) {
         return "Only letters, numbers, spaces, #, . and + are allowed.";
     }
 
-    // Do not allow consecutive spaces
+    // Prevent consecutive spaces
     if (value.includes("  ")) {
         return "Multiple consecutive spaces are not allowed.";
     }
 
-    // No validation error
     return "";
 }
+
+// Validate skills before saving to profile
+function validateSkill(value) {
+    if (!value.trim()) {
+        return "Please enter a skill.";
+    }
+
+    // Do not allow incomplete .NET skill names
+    if ([".", ".n", ".ne"].includes(value.toLowerCase())) {
+        return "Please enter a complete skill name.";
+    }
+
+    // None is reserved for optional teaching skill
+    if (value.toLowerCase() === "none") {
+        return "None is reserved for no offered skill.";
+    }
+
+    // Reuse search validation
+    return validateSearch(value);
+}
+
+export { validateSkill };
 
 export default validateSearch;

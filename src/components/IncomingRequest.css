@@ -1,4 +1,4 @@
-/* Container */
+/* Page container */
 
 .incoming-container {
     max-width: 1200px;
@@ -6,7 +6,7 @@
     padding: 20px;
 }
 
-/* Request Grid */
+/* Display request cards in three columns */
 
 .request-grid {
     display: grid;
@@ -14,7 +14,7 @@
     gap: 20px;
 }
 
-/* Request Card */
+/* Individual request card */
 
 .request-card {
     display: flex;
@@ -27,6 +27,8 @@
     overflow-wrap: anywhere;
 }
 
+/* Profile picture */
+
 .sender-picture {
     width: 55px;
     height: 55px;
@@ -34,7 +36,7 @@
     object-fit: cover;
 }
 
-/* Status */
+/* Request status colors */
 
 .pending {
     color: #b7791f;
@@ -52,7 +54,12 @@
     font-weight: bold;
 }
 
-/* Buttons */
+.cancelled {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+/* Request action buttons */
 
 .request-actions,
 .schedule-form {
@@ -64,18 +71,13 @@
 
 .accept-button,
 .reject-button,
-.schedule-button,
-.complete-button {
+.schedule-button {
+    flex: 1;
     padding: 10px;
     color: white;
     border: none;
     border-radius: 5px;
     cursor: pointer;
-}
-
-.accept-button,
-.reject-button {
-    flex: 1;
 }
 
 .accept-button {
@@ -92,13 +94,20 @@
     margin-top: 10px;
 }
 
-/* Story 8 - Complete Exchange */
+/* Complete exchange button */
 
 .complete-button {
-    background: green;
     width: 100%;
+    padding: 10px;
     margin-top: 10px;
+    color: white;
+    background: green;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
 }
+
+/* Schedule form fields */
 
 .schedule-form label,
 .schedule-form input {

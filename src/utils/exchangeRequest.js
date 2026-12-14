@@ -1,34 +1,62 @@
-// Get all requests from LocalStorage
+// Contains business rules for exchange requests and completion.
+
+// Get all exchange requests from LocalStorage
 function getRequests() {
+    const data = localStorage.getItem("exchangeRequests");
 
-    const requests = localStorage.getItem("exchangeRequests");
-
-    if (requests === null) {
+    if (data === null) {
         return [];
     }
 
-    return JSON.parse(requests);
+    return JSON.parse(data);
 }
 
-// Check for duplicate pending requests
-function isDuplicateRequest(senderId, receiverId, skillToTeach, skillToLearn) {
-
+// Find an active request for the same learner, provider and skill
+function getActiveRequest(senderId, receiverId, skillToLearn) {
     const requests = getRequests();
 
-    return requests.some((request) =>
-        request.senderId === senderId &&
-        request.receiverId === receiverId &&
-        request.skillToTeach === skillToTeach &&
-        request.skillToLearn === skillToLearn &&
-        (
+    const searchedSkill = skillToLearn.trim().toLowerCase();
+
+    return requests.find(request => {
+        const sameLearner = request.senderId === senderId;
+
+        const sameProvider = request.receiverId === receiverId;
+
+        const sameSkill = (request.skillToLearn || "")
+            .trim()
+            .toLowerCase() === searchedSkill;
+
+        const active =
             request.status === "Pending" ||
-            request.status === "Accepted"
-        )
-    );
+            request.status === "Accepted";
+
+        // All conditions must match
+        return sameLearner &&
+               sameProvider &&
+               sameSkill &&
+               active;
+    });
 }
 
-// Save exchange request in LocalStorage
+// Check whether an active duplicate request exists
+function isDuplicateRequest(senderId, receiverId, skillToLearn) {
+    if (getActiveRequest(senderId, receiverId, skillToLearn)) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+// Save a new exchange request
 function saveRequest(request) {
+    // Check duplicates again before saving
+    if (isDuplicateRequest(
+        request.senderId,
+        request.receiverId,
+        request.skillToLearn
+    )) {
+        throw new Error("Duplicate exchange request.");
+    }
 
     const requests = getRequests();
 
@@ -40,24 +68,19 @@ function saveRequest(request) {
     );
 }
 
-// Update Accept or reject request status
-
+// Accept or reject a pending request
 function updateRequestStatus(requestId, userId, status) {
     const requests = getRequests();
 
     const request = requests.find(
-        (request) => request.id === requestId
+        item => item.id === requestId
     );
 
-    // Check request exists
+    // Only receiver can accept or reject a pending request
+    if (!request ||
+        request.receiverId !== userId ||
+        request.status !== "Pending") {
 
-    if (!request || request.receiverId !== userId) {
-        return false;
-    }
-
-    // Only pending requests can be processed
-
-    if (request.status !== "Pending") {
         return false;
     }
 
@@ -66,44 +89,43 @@ function updateRequestStatus(requestId, userId, status) {
         return false;
     }
 
-    // Update status
-
     request.status = status;
 
-    localStorage.setItem("exchangeRequests", JSON.stringify(requests)
-    );   
-
-    return true;
-
-}
-
-// Story 8 - Calculate session end time
-function getSessionEndTime(session) {
-
-    const startTime = new Date(
-        session.date + "T" + session.time
+    localStorage.setItem(
+        "exchangeRequests",
+        JSON.stringify(requests)
     );
 
+    return true;
+}
+
+// Calculate session end time in milliseconds
+function getSessionEndTime(session) {
     const duration = Number(session.duration);
 
     if (![30, 60, 90, 120].includes(duration)) {
         return NaN;
     }
 
+    const startTime = new Date(
+        session.date + "T" + session.time
+    );
+
+    // Each minute contains 60,000 milliseconds
     return startTime.getTime() + duration * 60000;
 }
 
 // Check whether an exchange can be completed
-
 function canCompleteExchange(requestId, userId) {
-
-    const requests  = getRequests();
-    const request = requests.find(
-        (request) => request.id === requestId
+    const request = getRequests().find(
+        item => item.id === requestId
     );
 
-    if(!request || request.status !== "Accepted" ||
-        request.senderId !== userId) {
+    // Only learner can complete an accepted exchange
+    if (!request ||
+        request.senderId !== userId ||
+        request.status !== "Accepted") {
+
         return false;
     }
 
@@ -111,29 +133,26 @@ function canCompleteExchange(requestId, userId) {
         localStorage.getItem("learningSessions") || "[]"
     );
 
-    // Get non-cancelled sessions for this request
-
+    // Ignore cancelled sessions
     const exchangeSessions = sessions.filter(
-        (session) =>
+        session =>
             session.exchangeRequestId === requestId &&
             session.status !== "Cancelled"
     );
-    
-    // At least one session is required
+
+    // At least one non-cancelled session is required
     if (exchangeSessions.length === 0) {
         return false;
     }
 
-    // All non-cancelled sessions must have ended
+    // All sessions must have ended
     return exchangeSessions.every(
-        (session) => getSessionEndTime(session) <= Date.now()
+        session => getSessionEndTime(session) <= Date.now()
     );
 }
 
-// Complete exchange request
-
+// Complete an accepted exchange
 function completeExchangeRequest(requestId, userId) {
-
     if (!canCompleteExchange(requestId, userId)) {
         return false;
     }
@@ -141,7 +160,7 @@ function completeExchangeRequest(requestId, userId) {
     const requests = getRequests();
 
     const request = requests.find(
-        (request) => request.id === requestId
+        item => item.id === requestId
     );
 
     request.status = "Completed";
@@ -155,4 +174,13 @@ function completeExchangeRequest(requestId, userId) {
     return true;
 }
 
-export { getRequests, isDuplicateRequest, saveRequest, updateRequestStatus, getSessionEndTime, canCompleteExchange, completeExchangeRequest};
+export {
+    getRequests,
+    getActiveRequest,
+    isDuplicateRequest,
+    saveRequest,
+    updateRequestStatus,
+    getSessionEndTime,
+    canCompleteExchange,
+    completeExchangeRequest
+};
