@@ -1,16 +1,63 @@
-# React + Vite
+# SkillBridge
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SkillBridge is a peer-to-peer skill exchange application
+where users can find learning partners, exchange skills
+and schedule learning sessions.
 
-Currently, two official plugins are available:
+## Technologies Used
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React JS
+- React Router
+- JavaScript
+- HTML
+- CSS
+- LocalStorage
+- Vite
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- User registration, login and logout
+- User profile management
+- Teaching and learning skill management
+- Discover learning partners
+- Send exchange requests
+- Accept or reject exchange requests
+- Schedule learning sessions
+- Cancel or reschedule learning sessions
+- View session history
+- Complete skill exchanges
+- Duplicate request validation
+- Responsive desktop, tablet and mobile design
 
-## Expanding the ESLint configuration
+## Installation
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Open the project folder in VS Code.
+2. Run npm install.
+3. Run npm run dev.
+4. Open the localhost URL displayed in the terminal.
+
+## Testing
+
+Run npm test.
+
+## LocalStorage
+
+The application uses four LocalStorage keys:
+
+- registeredUsers
+- currentUserId
+- exchangeRequests
+- learningSessions
+
+## Limitations
+
+This is a frontend-only educational project.
+
+User data is stored in the current browser.
+
+There is no backend or database.
+
+LocalStorage authentication is not intended for production use.
+
+Users can simulate different learning partners by logging
+out and logging in with another registered account.

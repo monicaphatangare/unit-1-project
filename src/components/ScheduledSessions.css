@@ -1,0 +1,118 @@
+/* Scheduled sessions page container */
+
+.sessions-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* Display three session cards per row */
+
+.session-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* Individual session card */
+
+.session-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Session status colors */
+
+.scheduled,
+.completed,
+.session-success {
+    color: green;
+    font-weight: bold;
+}
+
+.cancelled,
+.session-error {
+    color: red;
+}
+
+.ended {
+    color: #555;
+    font-weight: bold;
+}
+
+/* Session action buttons */
+
+.session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Common button styling */
+
+.reschedule-button,
+.cancel-session-button,
+.keep-session-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Reschedule button */
+
+.reschedule-button {
+    background: #2563eb;
+}
+
+/* Cancel session button */
+
+.cancel-session-button {
+    background: #dc2626;
+}
+
+/* Close reschedule form button */
+
+.keep-session-button {
+    background: #666;
+}
+
+.session-actions button {
+    flex: 1;
+}
+
+/* Button hover effects */
+
+.session-actions button:hover,
+.profile-modal button:hover {
+    opacity: 0.85;
+}
+
+/* Tablet - Two session cards per row */
+
+@media (max-width: 1024px) {
+    .session-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile - One session card per row */
+
+@media (max-width: 600px) {
+    .session-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .session-actions {
+        flex-direction: column;
+    }
+}

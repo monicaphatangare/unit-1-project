@@ -1,0 +1,100 @@
+/* Common Login and Register page styles */
+
+.login-container,
+.register-container {
+    max-width: 450px;
+    margin: 25px auto;
+    padding: 24px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+/* Form layout */
+
+.login-form,
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Input fields */
+
+.login-form input,
+.register-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+/* Submit buttons */
+
+.login-form button[type=submit],
+.register-form button[type=submit] {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+/* Password field and visibility icon */
+
+.password-container {
+    position: relative;
+}
+
+.password-container input {
+    padding-right: 45px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    color: #666;
+    display: flex;
+    align-items: center;
+}
+
+/* Messages */
+
+.auth-error {
+    color: #b91c1c;
+}
+
+.auth-success {
+    color: green;
+}
+
+.login-footer {
+    text-align: center;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .login-container,
+    .register-container {
+        padding: 20px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .login-container,
+    .register-container {
+        margin: 15px;
+        padding: 15px;
+    }
+}

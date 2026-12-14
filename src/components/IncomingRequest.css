@@ -1,0 +1,136 @@
+/* Page container */
+
+.incoming-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* Display request cards in three columns */
+
+.request-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* Individual request card */
+
+.request-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Profile picture */
+
+.sender-picture {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Request status colors */
+
+.pending {
+    color: #b7791f;
+    font-weight: bold;
+}
+
+.accepted,
+.completed {
+    color: green;
+    font-weight: bold;
+}
+
+.rejected {
+    color: red;
+    font-weight: bold;
+}
+
+.cancelled {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+/* Request action buttons */
+
+.request-actions,
+.schedule-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.accept-button,
+.reject-button,
+.schedule-button {
+    flex: 1;
+    padding: 10px;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.accept-button {
+    background: green;
+}
+
+.reject-button {
+    background: #dc2626;
+}
+
+.schedule-button {
+    background: #2563eb;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Complete exchange button */
+
+.complete-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    color: white;
+    background: green;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Schedule form fields */
+
+.schedule-form label,
+.schedule-form input {
+    width: 100%;
+}
+
+.schedule-form input {
+    padding: 10px;
+    margin-top: 10px;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .request-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .request-grid {
+        grid-template-columns: 1fr;
+    }
+}
