@@ -1,0 +1,48 @@
+/* Confirmation dialog */
+
+.confirm-modal {
+    width: 90%;
+    max-width: 420px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: #263548;
+}
+
+/* Dark background behind dialog */
+
+.confirm-modal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.confirm-modal h2 {
+    margin-top: 0;
+}
+
+/* Confirmation buttons */
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.confirm-actions button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+}
+
+.confirm-back {
+    background: #666;
+}
+
+.confirm-yes {
+    background: #2563eb;
+}
+
+.confirm-actions button:hover {
+    opacity: 0.85;
+}

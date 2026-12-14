@@ -1,29 +1,34 @@
+// Loads the profile of the currently logged-in user.
+
 import {
     getUsers,
     getCurrentUserId
 } from "./utils/userStorage";
 
-// Get current user from LocalStorage
+// Find the profile using the saved login ID.
+
 function getCurrentUser() {
-
     const userId = getCurrentUserId();
-
     const users = getUsers();
 
-    return users.find(user => user.id === userId);
+    const user = users.find(item => item.id === userId);
+
+    if (user) {
+        return user;
+    } else {
+        return null;
+    }
 }
 
-// Store current user
+// Shared logged-in user information
+
 let currentUser = getCurrentUser();
 
-// NEW - Refresh current user after profile update
+// Reload profile information after a successful edit.
+
 function refreshCurrentUser() {
-
     currentUser = getCurrentUser();
-
     return currentUser;
 }
 
-export { refreshCurrentUser };
-
-export { currentUser as default };
+export { refreshCurrentUser, currentUser as default };

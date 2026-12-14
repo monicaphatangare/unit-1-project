@@ -1,3 +1,5 @@
+// Validates and saves a new skill exchange request.
+
 import { useState } from "react";
 import currentUser from "../currentUser";
 
@@ -14,12 +16,11 @@ function ExchangeRequest({
     onClose,
     onRequestSent
 }) {
-
-    // Store teaching skill and message
+    // Store optional teaching skill and message
     const [skillToTeach, setSkillToTeach] = useState("None");
     const [message, setMessage] = useState("");
 
-    // Store messages
+    // Store error and success messages
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
@@ -33,38 +34,39 @@ function ExchangeRequest({
     const learningSkills = (provider.teach || "")
         .split(",")
         .map(skill => skill.trim())
-        .filter(skill => skill !== "");
+        .filter(Boolean);
 
-    // Get only searched learning skill
+    // Get the searched skill from provider's teaching skills
     const skillToLearn = learningSkills.find(
         skill => skill.toLowerCase() ===
             (searchedSkill || "").toLowerCase()
     ) || "";
 
-
     // Send exchange request
     function sendRequest(event) {
-
         event.preventDefault();
+        setError("");
 
-        // Prevent resubmission
+        // Prevent sending again after successful submission
         if (success !== "") {
             return;
         }
 
-        setError("");
-
         // Prevent self-request
         if (currentUser.id === provider.id) {
-
             setError("You cannot send a request to yourself.");
             return;
         }
 
-        // Validate learning skill
+        // Learning skill is mandatory
         if (skillToLearn === "") {
+            setError("Please select a skill to learn.");
+            return;
+        }
 
-            setError("Please search for a valid learning skill.");
+        // Validate learning skill
+        if (!learningSkills.includes(skillToLearn)) {
+            setError("Please select a valid learning skill.");
             return;
         }
 
@@ -77,26 +79,20 @@ function ExchangeRequest({
         }
 
         try {
-
-            // Check existing active exchange
+            // Prevent duplicate Pending or Accepted requests
             if (isDuplicateRequest(
                 currentUser.id,
                 provider.id,
                 skillToLearn
             )) {
-
                 setError(
-                    "You already have a pending or accepted " +
-                    "request with this provider for " +
-                    skillToLearn + "."
+                    "A pending or accepted request already exists for this skill."
                 );
-
                 return;
             }
 
             // Create exchange request
             const request = {
-
                 id: Date.now(),
                 senderId: currentUser.id,
                 receiverId: provider.id,
@@ -107,27 +103,22 @@ function ExchangeRequest({
                 createdDate: new Date().toISOString()
             };
 
-            // Save exchange request
+            // Save request in LocalStorage
             saveRequest(request);
 
-            // Display success message
             setSuccess("Exchange request sent successfully!");
 
-            // Notify provider profile
+            // Notify parent component
             if (onRequestSent) {
                 onRequestSent();
             }
-
         } catch {
-
             setError("Unable to save request. Please try again.");
         }
     }
 
-
     return (
         <div className="exchange-container">
-
             <h2>Send Exchange Request</h2>
 
             <p>
@@ -137,7 +128,7 @@ function ExchangeRequest({
 
             <form onSubmit={sendRequest}>
 
-                {/* Learning Skill - Read Only */}
+                {/* Learning skill is read-only */}
 
                 <label htmlFor="skillToLearn">
                     Skill you want to learn *
@@ -151,8 +142,7 @@ function ExchangeRequest({
                     readOnly
                 />
 
-
-                {/* Optional Teaching Skill */}
+                {/* Optional teaching skill */}
 
                 <label htmlFor="skillToTeach">
                     Skill you can teach in return (Optional)
@@ -166,23 +156,16 @@ function ExchangeRequest({
                     }
                     disabled={success !== ""}
                 >
-
-                    <option value="None">
-                        None
-                    </option>
+                    <option value="None">None</option>
 
                     {teachingSkills.map(skill => (
-
                         <option key={skill} value={skill}>
                             {skill}
                         </option>
-
                     ))}
-
                 </select>
 
-
-                {/* Optional Message */}
+                {/* Optional message */}
 
                 <label htmlFor="message">
                     Introductory Message (Optional)
@@ -199,49 +182,36 @@ function ExchangeRequest({
                     disabled={success !== ""}
                 />
 
-
-                {/* Error Message */}
+                {/* Error message */}
 
                 {error !== "" && (
-
                     <p className="exchange-error" role="alert">
                         {error}
                     </p>
-
                 )}
 
-
-                {/* Success Message */}
+                {/* Success message */}
 
                 {success !== "" && (
-
                     <div className="exchange-success" role="status">
-
                         <p>{success}</p>
-
                         <p>Status: Pending</p>
-
                     </div>
-
                 )}
 
-
-                {/* Send Request Button */}
+                {/* Hide Send button after successful submission */}
 
                 {success === "" && (
-
                     <button
                         type="submit"
                         className="send-button"
-                        disabled={skillToLearn === ""}
+                        disabled={!skillToLearn}
                     >
                         Send Request
                     </button>
-
                 )}
 
-
-                {/* Back to Profile */}
+                {/* Return to provider profile */}
 
                 <button
                     type="button"
@@ -250,9 +220,7 @@ function ExchangeRequest({
                 >
                     Back to Profile
                 </button>
-
             </form>
-
         </div>
     );
 }

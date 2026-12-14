@@ -1,6 +1,7 @@
+// Reads and updates accounts, login information and profiles.
+
 // Get registered users from LocalStorage
 function getRegisteredUsers() {
-
     const data = localStorage.getItem("registeredUsers");
 
     if (data === null) {
@@ -10,13 +11,11 @@ function getRegisteredUsers() {
     return JSON.parse(data);
 }
 
-// Get user profiles without password information
+// Get user profiles without exposing password hashes
 function getUsers() {
-
     const users = getRegisteredUsers();
 
     return users.map(user => {
-
         const profile = { ...user };
 
         delete profile.passwordHash;
@@ -25,21 +24,25 @@ function getUsers() {
     });
 }
 
-// Convert password into a hash
+// Convert password into a hash using Web Crypto API.
+// This is for learning, not production authentication.
 async function hashPassword(password) {
-
     const data = new TextEncoder().encode(password);
 
     const hash = await crypto.subtle.digest("SHA-256", data);
 
-    return Array.from(new Uint8Array(hash))
-        .map(byte => byte.toString(16).padStart(2, "0"))
-        .join("");
+    // Convert hash bytes into readable text
+    const bytes = Array.from(new Uint8Array(hash));
+
+    const hex = bytes.map(
+        byte => byte.toString(16).padStart(2, "0")
+    );
+
+    return hex.join("");
 }
 
-// Save new registered user
+// Save a new user if email is not already registered
 function saveUser(user) {
-
     const users = getRegisteredUsers();
 
     const existingUser = users.find(
@@ -47,11 +50,8 @@ function saveUser(user) {
     );
 
     if (existingUser) {
-
         return false;
-
     } else {
-
         users.push(user);
 
         localStorage.setItem(
@@ -63,17 +63,15 @@ function saveUser(user) {
     }
 }
 
-// Validate login password
+// Validate login by comparing password hashes
 async function validateLogin(user, password) {
-
     const users = getRegisteredUsers();
 
     const registeredUser = users.find(
-        u => u.id === user.id
+        item => item.id === user.id
     );
 
     if (registeredUser) {
-
         const passwordHash = await hashPassword(password);
 
         if (registeredUser.passwordHash === passwordHash) {
@@ -81,24 +79,21 @@ async function validateLogin(user, password) {
         } else {
             return false;
         }
-
     } else {
         return false;
     }
 }
 
-// Save logged-in user's ID
+// Save logged-in user ID
 function loginUser(userId) {
-
     localStorage.setItem(
         "currentUserId",
         JSON.stringify(userId)
     );
 }
 
-// Get logged-in user's ID
+// Get logged-in user ID
 function getCurrentUserId() {
-
     const data = localStorage.getItem("currentUserId");
 
     if (data === null) {
@@ -108,15 +103,13 @@ function getCurrentUserId() {
     }
 }
 
-// Logout user
+// Remove login information without removing user data
 function logoutUser() {
-
     localStorage.removeItem("currentUserId");
 }
 
-// NEW - Update logged-in user's profile
+// Update existing user profile
 function updateUserProfile(userId, profile) {
-
     // User can update only their own profile
     if (userId !== getCurrentUserId()) {
         return false;
@@ -124,46 +117,39 @@ function updateUserProfile(userId, profile) {
 
     const users = getRegisteredUsers();
 
-    // Find user by ID
     const user = users.find(u => u.id === userId);
 
-    if (user) {
-
-        // Update personal information
-        user.firstName = profile.firstName.trim();
-        user.lastName = profile.lastName.trim();
-
-        user.name = user.firstName + " " + user.lastName;
-
-        // Update professional information
-        user.designation = profile.designation;
-        user.location = profile.location;
-        user.bio = profile.bio;
-        user.linkedIn = profile.linkedIn;
-
-        // Update skills
-        user.teach = profile.teach;
-        user.learn = profile.learn;
-
-        // Update availability
-        user.timeZone = profile.timeZone;
-        user.availability = profile.availability;
-
-        // Save updated users in LocalStorage
-        localStorage.setItem(
-            "registeredUsers",
-            JSON.stringify(users)
-        );
-
-        return true;
-
-    } else {
-
+    if (!user) {
         return false;
     }
+
+    // Update editable fields only
+
+    user.firstName = profile.firstName.trim();
+    user.lastName = profile.lastName.trim();
+    user.name = user.firstName + " " + user.lastName;
+
+    user.designation = profile.designation;
+    user.location = profile.location;
+    user.bio = profile.bio;
+    user.linkedIn = profile.linkedIn;
+
+    user.teach = profile.teach;
+    user.learn = profile.learn;
+
+    user.timeZone = profile.timeZone;
+    user.availability = profile.availability;
+
+    // Save updated users without changing email or password
+
+    localStorage.setItem(
+        "registeredUsers",
+        JSON.stringify(users)
+    );
+
+    return true;
 }
 
-// Export functions
 export {
     getRegisteredUsers,
     getUsers,

@@ -1,0 +1,13 @@
+.site-footer {
+    background: #263548;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+.site-footer nav {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+.site-footer a { color: white; }
+.site-footer a:hover { color: #bfdbfe; }

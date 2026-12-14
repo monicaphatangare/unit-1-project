@@ -1,4 +1,4 @@
-/* Container */
+/* Scheduled sessions page container */
 
 .sessions-container {
     max-width: 1200px;
@@ -6,7 +6,7 @@
     padding: 20px;
 }
 
-/* Session Grid */
+/* Display three session cards per row */
 
 .session-grid {
     display: grid;
@@ -14,7 +14,7 @@
     gap: 20px;
 }
 
-/* Session Card */
+/* Individual session card */
 
 .session-card {
     display: flex;
@@ -27,7 +27,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Session Status */
+/* Session status colors */
 
 .scheduled,
 .completed,
@@ -41,20 +41,20 @@
     color: red;
 }
 
-/* Ended Session */
-
 .ended {
-    color: #666;
+    color: #555;
     font-weight: bold;
 }
 
-/* Buttons */
+/* Session action buttons */
 
 .session-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
+
+/* Common button styling */
 
 .reschedule-button,
 .cancel-session-button,
@@ -68,13 +68,19 @@
     cursor: pointer;
 }
 
+/* Reschedule button */
+
 .reschedule-button {
     background: #2563eb;
 }
 
+/* Cancel session button */
+
 .cancel-session-button {
     background: #dc2626;
 }
+
+/* Close reschedule form button */
 
 .keep-session-button {
     background: #666;
@@ -84,7 +90,14 @@
     flex: 1;
 }
 
-/* Tablet */
+/* Button hover effects */
+
+.session-actions button:hover,
+.profile-modal button:hover {
+    opacity: 0.85;
+}
+
+/* Tablet - Two session cards per row */
 
 @media (max-width: 1024px) {
     .session-grid {
@@ -92,7 +105,7 @@
     }
 }
 
-/* Mobile */
+/* Mobile - One session card per row */
 
 @media (max-width: 600px) {
     .session-grid {

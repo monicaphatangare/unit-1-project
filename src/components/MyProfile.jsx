@@ -1,14 +1,15 @@
+// Lets users edit personal information, skills and availability.
+
 import { useState } from "react";
 import currentUser from "../currentUser";
 import { updateUserProfile } from "../utils/userStorage";
 import { validateSkill } from "../utils/searchValidation";
+
 import "./MyProfile.css";
 
 function MyProfile({ onProfileUpdate }) {
-
-    // Get profile information
+    // Get the saved profile information
     function getProfile() {
-
         return {
             firstName: currentUser.firstName ||
                 currentUser.name.split(" ")[0],
@@ -23,18 +24,21 @@ function MyProfile({ onProfileUpdate }) {
             linkedIn: currentUser.linkedIn || "",
             teach: currentUser.teach || "",
             learn: currentUser.learn || "",
-            timeZone: currentUser.timeZone || "",
+
+            timeZone: currentUser.timeZone ||
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+
             availability: currentUser.availability || []
         };
     }
 
-    // Store profile information
+    // Keep unsaved changes in React state
     const [profile, setProfile] = useState(getProfile);
 
-    // Store editing status
+    // Control editing mode
     const [editing, setEditing] = useState(false);
 
-    // Store new teaching and learning skills
+    // Store newly entered skills
     const [teachSkill, setTeachSkill] = useState("");
     const [learnSkill, setLearnSkill] = useState("");
 
@@ -42,18 +46,8 @@ function MyProfile({ onProfileUpdate }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    // Convert comma-separated skills into arrays
-    const teachSkills = profile.teach.split(",")
-        .map(skill => skill.trim())
-        .filter(skill => skill !== "");
-
-    const learnSkills = profile.learn.split(",")
-        .map(skill => skill.trim())
-        .filter(skill => skill !== "");
-
-    // Update profile input fields
+    // Update only the selected profile field
     function handleChange(event) {
-
         const name = event.target.name;
         const value = event.target.value;
 
@@ -65,135 +59,72 @@ function MyProfile({ onProfileUpdate }) {
         setError("");
     }
 
-    // Enable profile editing
+    // Enable editing
     function editProfile() {
-
         setProfile(getProfile());
         setEditing(true);
         setError("");
         setSuccess("");
     }
 
-    // Cancel profile changes
+    // Discard unsaved changes
     function cancelEdit() {
-
         setProfile(getProfile());
-
+        setEditing(false);
         setTeachSkill("");
         setLearnSkill("");
-
-        setEditing(false);
         setError("");
         setSuccess("");
     }
 
-    // Add teaching skill
-    function addTeachSkill() {
+    // Convert comma-separated skills into an array
+    function getSkills(field) {
+        const skills = profile[field].split(",");
 
-        setError("");
+        return skills
+            .map(skill => skill.trim())
+            .filter(skill => skill !== "");
+    }
 
-        const validationError = validateSkill(teachSkill);
+    // Common function to add teaching or learning skills
+    function addSkill(field, value, clearInput) {
+        const validationError = validateSkill(value);
+        const skills = getSkills(field);
 
         if (validationError) {
-
             setError(validationError);
-
+        } else if (skills.some(
+            skill => skill.toLowerCase() === value.toLowerCase()
+        )) {
+            setError("Skill already exists.");
         } else {
+            // Add skill and convert array back into a string
+            setProfile({
+                ...profile,
+                [field]: [...skills, value].join(", ")
+            });
 
-            // Check duplicate skill
-            const exists = teachSkills.some(
-                skill => skill.toLowerCase() ===
-                    teachSkill.toLowerCase()
-            );
-
-            if (exists) {
-
-                setError("Teaching skill already exists.");
-
-            } else {
-
-                const skills = [...teachSkills, teachSkill];
-
-                setProfile({
-                    ...profile,
-                    teach: skills.join(", ")
-                });
-
-                setTeachSkill("");
-            }
+            clearInput("");
+            setError("");
         }
     }
 
-    // Add learning skill
-    function addLearnSkill() {
-
-        setError("");
-
-        const validationError = validateSkill(learnSkill);
-
-        if (validationError) {
-
-            setError(validationError);
-
-        } else {
-
-            // Check duplicate skill
-            const exists = learnSkills.some(
-                skill => skill.toLowerCase() ===
-                    learnSkill.toLowerCase()
-            );
-
-            if (exists) {
-
-                setError("Learning skill already exists.");
-
-            } else {
-
-                const skills = [...learnSkills, learnSkill];
-
-                setProfile({
-                    ...profile,
-                    learn: skills.join(", ")
-                });
-
-                setLearnSkill("");
-            }
-        }
-    }
-
-    // Delete teaching skill
-    function removeTeachSkill(skill) {
-
-        const skills = teachSkills.filter(
+    // Remove teaching or learning skill
+    function removeSkill(field, skill) {
+        const updatedSkills = getSkills(field).filter(
             item => item !== skill
         );
 
         setProfile({
             ...profile,
-            teach: skills.join(", ")
+            [field]: updatedSkills.join(", ")
         });
 
         setError("");
     }
 
-    // Delete learning skill
-    function removeLearnSkill(skill) {
-
-        const skills = learnSkills.filter(
-            item => item !== skill
-        );
-
-        setProfile({
-            ...profile,
-            learn: skills.join(", ")
-        });
-
-        setError("");
-    }
-
-    // Add new availability
+    // Add an empty availability row
     function addAvailability() {
-
         const newSlot = {
             day: "Monday",
             startTime: "",
@@ -202,24 +133,22 @@ function MyProfile({ onProfileUpdate }) {
 
         setProfile({
             ...profile,
-            availability: [...profile.availability, newSlot]
+            availability: [
+                ...profile.availability,
+                newSlot
+            ]
         });
     }
 
-    // Update availability
+    // Update only the selected availability row
     function updateAvailability(index, name, value) {
-
         const slots = profile.availability.map((slot, i) => {
-
             if (i === index) {
-
                 return {
                     ...slot,
                     [name]: value
                 };
-
             } else {
-
                 return slot;
             }
         });
@@ -232,9 +161,8 @@ function MyProfile({ onProfileUpdate }) {
         setError("");
     }
 
-    // Delete availability
+    // Remove selected availability row
     function removeAvailability(index) {
-
         const slots = profile.availability.filter(
             (slot, i) => i !== index
         );
@@ -247,10 +175,13 @@ function MyProfile({ onProfileUpdate }) {
         setError("");
     }
 
-    // Save profile information
+    // Validate and save profile changes
     function handleSave(event) {
-
         event.preventDefault();
+
+        if (!editing) {
+            return;
+        }
 
         setError("");
         setSuccess("");
@@ -271,103 +202,177 @@ function MyProfile({ onProfileUpdate }) {
             return;
         }
 
-        // Validate LinkedIn URL
-        if (profile.linkedIn !== "") {
-
+        // Validate optional LinkedIn URL
+        if (profile.linkedIn) {
             try {
-
                 const url = new URL(profile.linkedIn);
 
                 if (url.protocol !== "https:" ||
                     (url.hostname !== "linkedin.com" &&
-                     !url.hostname.endsWith(".linkedin.com"))) {
+                    !url.hostname.endsWith(".linkedin.com"))) {
 
-                    setError("Please enter a valid LinkedIn URL.");
-                    return;
+                    throw new Error();
                 }
-
             } catch {
-
                 setError("Please enter a valid LinkedIn URL.");
                 return;
             }
         }
 
-        // Check whether time zone is valid
+        // Validate time zone
         try {
-
             new Intl.DateTimeFormat("en-US", {
                 timeZone: profile.timeZone
             });
-
         } catch {
-
             setError("Please enter a valid time zone.");
             return;
         }
 
-        // Check availability
+        // Validate availability times
         const invalidAvailability = profile.availability.some(
             slot =>
-                slot.startTime === "" ||
-                slot.endTime === "" ||
+                !slot.startTime ||
+                !slot.endTime ||
                 slot.endTime <= slot.startTime
         );
 
         if (invalidAvailability) {
-
-            setError("Availability end time must be after start time.");
+            setError(
+                "Availability end time must be after start time."
+            );
             return;
         }
 
-        // Check whether a skill is entered but not added
+        // Check for entered but unsaved skills
         if (teachSkill.trim() || learnSkill.trim()) {
-
-            setError("Please add or clear the entered skill before saving.");
+            setError(
+                "Please add or clear the entered skill before saving."
+            );
             return;
         }
 
         try {
-
-            // Update profile in LocalStorage
-            const saved = updateUserProfile(
-                currentUser.id,
-                profile
-            );
-
-            if (saved) {
-
-                // Refresh current user information
+            // Save updated profile
+            if (updateUserProfile(currentUser.id, profile)) {
                 onProfileUpdate();
 
                 setProfile(getProfile());
-
                 setEditing(false);
 
                 setSuccess("Profile updated successfully.");
-
             } else {
-
                 setError("Unable to update profile.");
             }
-
         } catch {
-
             setError("Unable to save profile. Please try again.");
         }
+    }
+
+    // Reusable function to display input fields
+    // Email is always read-only
+    function field(name, label, type = "text") {
+        return (
+            <div key={name}>
+                <label htmlFor={name}>{label}</label>
+
+                <input
+                    id={name}
+                    name={name}
+                    type={type}
+                    value={profile[name]}
+                    onChange={handleChange}
+                    readOnly={!editing || name === "email"}
+                />
+            </div>
+        );
+    }
+
+    // Reuse this function for teaching and learning skill sections
+    function skillSection(fieldName, title, value, setter) {
+        const skills = getSkills(fieldName);
+
+        return (
+            <section className="profile-section">
+                <h2>{title}</h2>
+
+                {/* Display existing skills */}
+
+                <div className="skill-list">
+                    {skills.map(skill => (
+                        <span className="skill-tag" key={skill}>
+                            {skill}
+
+                            {/* Delete icon visible in edit mode */}
+
+                            {editing && (
+                                <button
+                                    type="button"
+                                    className="delete-skill"
+                                    title="Remove skill"
+                                    aria-label={"Remove " + skill}
+                                    onClick={() =>
+                                        removeSkill(fieldName, skill)
+                                    }
+                                >
+                                    &times;
+                                </button>
+                            )}
+                        </span>
+                    ))}
+                </div>
+
+                {skills.length === 0 && (
+                    <p>No skills added.</p>
+                )}
+
+                {/* Add new skill */}
+
+                {editing && (
+                    <div className="skill-input">
+                        <input
+                            aria-label={title}
+                            placeholder="Enter skill"
+                            value={value}
+                            onChange={e => setter(e.target.value)}
+                            onKeyDown={e => {
+                                // Allow adding skill using Enter key
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+
+                                    addSkill(
+                                        fieldName,
+                                        value,
+                                        setter
+                                    );
+                                }
+                            }}
+                        />
+
+                        <button
+                            type="button"
+                            className="add-button"
+                            onClick={() =>
+                                addSkill(fieldName, value, setter)
+                            }
+                        >
+                            Add
+                        </button>
+                    </div>
+                )}
+            </section>
+        );
     }
 
     return (
         <div className="my-profile-container">
 
-            {/* Profile Heading */}
+            {/* Profile heading */}
 
             <div className="profile-heading">
-
                 <h1>My Profile</h1>
 
                 {!editing && (
-
                     <button
                         type="button"
                         className="edit-profile-button"
@@ -375,111 +380,38 @@ function MyProfile({ onProfileUpdate }) {
                     >
                         Edit Profile
                     </button>
-
                 )}
-
             </div>
 
             <form onSubmit={handleSave} noValidate>
 
-                {/* Personal Information */}
+                {/* Personal information */}
 
                 <section className="profile-section">
-
                     <h2>Personal Information</h2>
 
                     <div className="profile-fields">
+                        {field("firstName", "First Name *")}
 
-                        <div>
+                        {field("lastName", "Last Name *")}
 
-                            <label htmlFor="firstName">
-                                First Name *
-                            </label>
+                        {field("email", "Email Address", "email")}
 
-                            <input
-                                id="firstName"
-                                name="firstName"
-                                value={profile.firstName}
-                                onChange={handleChange}
-                                readOnly={!editing}
-                            />
-
-                        </div>
-
-                        <div>
-
-                            <label htmlFor="lastName">
-                                Last Name *
-                            </label>
-
-                            <input
-                                id="lastName"
-                                name="lastName"
-                                value={profile.lastName}
-                                onChange={handleChange}
-                                readOnly={!editing}
-                            />
-
-                        </div>
-
-                        <div>
-
-                            <label htmlFor="profileEmail">
-                                Email Address
-                            </label>
-
-                            {/* Email cannot be changed */}
-
-                            <input
-                                id="profileEmail"
-                                type="email"
-                                value={profile.email}
-                                readOnly
-                            />
-
-                        </div>
-
-                        <div>
-
-                            <label htmlFor="location">
-                                Location
-                            </label>
-
-                            <input
-                                id="location"
-                                name="location"
-                                value={profile.location}
-                                onChange={handleChange}
-                                readOnly={!editing}
-                            />
-
-                        </div>
-
+                        {field("location", "Location")}
                     </div>
-
                 </section>
 
-                {/* Professional Information */}
+                {/* Professional information */}
 
                 <section className="profile-section">
-
                     <h2>Professional Information</h2>
 
-                    <label htmlFor="designation">
-                        Profession or Occupation
-                    </label>
+                    {field(
+                        "designation",
+                        "Profession or Occupation"
+                    )}
 
-                    <input
-                        id="designation"
-                        name="designation"
-                        value={profile.designation}
-                        onChange={handleChange}
-                        readOnly={!editing}
-                    />
-
-                    <label htmlFor="bio">
-                        Short Bio
-                    </label>
+                    <label htmlFor="bio">Short Bio</label>
 
                     <textarea
                         id="bio"
@@ -490,207 +422,42 @@ function MyProfile({ onProfileUpdate }) {
                         readOnly={!editing}
                     />
 
-                    <label htmlFor="linkedIn">
-                        LinkedIn URL
-                    </label>
-
-                    <input
-                        id="linkedIn"
-                        name="linkedIn"
-                        type="url"
-                        value={profile.linkedIn}
-                        onChange={handleChange}
-                        readOnly={!editing}
-                    />
-
+                    {field("linkedIn", "LinkedIn URL", "url")}
                 </section>
 
-                {/* Story 12 - Teaching Skills */}
+                {/* Teaching skills */}
 
-                <section className="profile-section">
+                {skillSection(
+                    "teach",
+                    "Skills I Can Teach",
+                    teachSkill,
+                    setTeachSkill
+                )}
 
-                    <h2>Skills I Can Teach</h2>
+                {/* Learning skills */}
 
-                    {/* Display teaching skills */}
-
-                    <div className="skill-list">
-
-                        {teachSkills.map(skill => (
-
-                            <span
-                                className="skill-tag"
-                                key={skill}
-                            >
-
-                                {skill}
-
-                                {/* Delete icon only in edit mode */}
-
-                                {editing && (
-
-                                    <button
-                                        type="button"
-                                        className="delete-skill"
-                                        title="Remove skill"
-                                        aria-label={"Remove " + skill}
-                                        onClick={() =>
-                                            removeTeachSkill(skill)
-                                        }
-                                    >
-                                        &times;
-                                    </button>
-
-                                )}
-
-                            </span>
-
-                        ))}
-
-                    </div>
-
-                    {teachSkills.length === 0 && (
-                        <p>No teaching skills added.</p>
-                    )}
-
-                    {/* Add teaching skill */}
-
-                    {editing && (
-
-                        <div className="skill-input">
-
-                            <input
-                                type="text"
-                                aria-label="Teaching skill"
-                                placeholder="Enter teaching skill"
-                                value={teachSkill}
-                                onChange={event =>
-                                    setTeachSkill(event.target.value)
-                                }
-                            />
-
-                            <button
-                                type="button"
-                                className="add-button"
-                                onClick={addTeachSkill}
-                            >
-                                Add
-                            </button>
-
-                        </div>
-
-                    )}
-
-                </section>
-
-                {/* Story 13 - Learning Skills */}
-
-                <section className="profile-section">
-
-                    <h2>Skills I Want to Learn</h2>
-
-                    {/* Display learning skills */}
-
-                    <div className="skill-list">
-
-                        {learnSkills.map(skill => (
-
-                            <span
-                                className="skill-tag"
-                                key={skill}
-                            >
-
-                                {skill}
-
-                                {/* Delete icon only in edit mode */}
-
-                                {editing && (
-
-                                    <button
-                                        type="button"
-                                        className="delete-skill"
-                                        title="Remove skill"
-                                        aria-label={"Remove " + skill}
-                                        onClick={() =>
-                                            removeLearnSkill(skill)
-                                        }
-                                    >
-                                        &times;
-                                    </button>
-
-                                )}
-
-                            </span>
-
-                        ))}
-
-                    </div>
-
-                    {learnSkills.length === 0 && (
-                        <p>No learning skills added.</p>
-                    )}
-
-                    {/* Add learning skill */}
-
-                    {editing && (
-
-                        <div className="skill-input">
-
-                            <input
-                                type="text"
-                                aria-label="Learning skill"
-                                placeholder="Enter learning skill"
-                                value={learnSkill}
-                                onChange={event =>
-                                    setLearnSkill(event.target.value)
-                                }
-                            />
-
-                            <button
-                                type="button"
-                                className="add-button"
-                                onClick={addLearnSkill}
-                            >
-                                Add
-                            </button>
-
-                        </div>
-
-                    )}
-
-                </section>
+                {skillSection(
+                    "learn",
+                    "Skills I Want to Learn",
+                    learnSkill,
+                    setLearnSkill
+                )}
 
                 {/* Availability */}
 
                 <section className="profile-section">
-
                     <h2>Availability</h2>
 
-                    <label htmlFor="timeZone">
-                        Time Zone
-                    </label>
-
-                    <input
-                        id="timeZone"
-                        name="timeZone"
-                        value={profile.timeZone}
-                        onChange={handleChange}
-                        readOnly={!editing}
-                        placeholder="America/Chicago"
-                    />
-
-                    {/* Display availability */}
+                    {field("timeZone", "Time Zone")}
 
                     {profile.availability.map((slot, index) => (
-
                         <div
                             className="availability-row"
                             key={index}
                         >
-
                             {/* Select day */}
 
                             <div>
-
                                 <label htmlFor={"day-" + index}>
                                     Day
                                 </label>
@@ -699,31 +466,33 @@ function MyProfile({ onProfileUpdate }) {
                                     id={"day-" + index}
                                     value={slot.day}
                                     disabled={!editing}
-                                    onChange={event =>
+                                    onChange={e =>
                                         updateAvailability(
                                             index,
                                             "day",
-                                            event.target.value
+                                            e.target.value
                                         )
                                     }
                                 >
-
-                                    <option>Monday</option>
-                                    <option>Tuesday</option>
-                                    <option>Wednesday</option>
-                                    <option>Thursday</option>
-                                    <option>Friday</option>
-                                    <option>Saturday</option>
-                                    <option>Sunday</option>
-
+                                    {[
+                                        "Monday",
+                                        "Tuesday",
+                                        "Wednesday",
+                                        "Thursday",
+                                        "Friday",
+                                        "Saturday",
+                                        "Sunday"
+                                    ].map(day => (
+                                        <option key={day}>
+                                            {day}
+                                        </option>
+                                    ))}
                                 </select>
-
                             </div>
 
-                            {/* Start Time */}
+                            {/* Start time */}
 
                             <div>
-
                                 <label htmlFor={"start-" + index}>
                                     Start Time
                                 </label>
@@ -733,21 +502,19 @@ function MyProfile({ onProfileUpdate }) {
                                     type="time"
                                     value={slot.startTime}
                                     readOnly={!editing}
-                                    onChange={event =>
+                                    onChange={e =>
                                         updateAvailability(
                                             index,
                                             "startTime",
-                                            event.target.value
+                                            e.target.value
                                         )
                                     }
                                 />
-
                             </div>
 
-                            {/* End Time */}
+                            {/* End time */}
 
                             <div>
-
                                 <label htmlFor={"end-" + index}>
                                     End Time
                                 </label>
@@ -757,21 +524,19 @@ function MyProfile({ onProfileUpdate }) {
                                     type="time"
                                     value={slot.endTime}
                                     readOnly={!editing}
-                                    onChange={event =>
+                                    onChange={e =>
                                         updateAvailability(
                                             index,
                                             "endTime",
-                                            event.target.value
+                                            e.target.value
                                         )
                                     }
                                 />
-
                             </div>
 
                             {/* Delete availability */}
 
                             {editing && (
-
                                 <button
                                     type="button"
                                     className="delete-availability"
@@ -782,23 +547,15 @@ function MyProfile({ onProfileUpdate }) {
                                 >
                                     &times;
                                 </button>
-
                             )}
-
                         </div>
-
                     ))}
 
                     {profile.availability.length === 0 && (
-
                         <p>No availability added.</p>
-
                     )}
 
-                    {/* Add availability button */}
-
                     {editing && (
-
                         <button
                             type="button"
                             className="add-button"
@@ -806,37 +563,27 @@ function MyProfile({ onProfileUpdate }) {
                         >
                             + Add Availability
                         </button>
-
                     )}
-
                 </section>
 
-                {/* Error Message */}
+                {/* Display messages */}
 
                 {error && (
-
                     <p className="profile-error" role="alert">
                         {error}
                     </p>
-
                 )}
 
-                {/* Success Message */}
-
                 {success && (
-
                     <p className="profile-success" role="status">
                         {success}
                     </p>
-
                 )}
 
-                {/* Save and Cancel Buttons */}
+                {/* Save or discard profile changes */}
 
                 {editing && (
-
                     <div className="profile-actions">
-
                         <button
                             type="submit"
                             className="save-profile-button"
@@ -851,13 +598,9 @@ function MyProfile({ onProfileUpdate }) {
                         >
                             Cancel
                         </button>
-
                     </div>
-
                 )}
-
             </form>
-
         </div>
     );
 }

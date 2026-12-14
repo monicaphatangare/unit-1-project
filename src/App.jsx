@@ -1,108 +1,100 @@
+// Shared layout and routes for visitors and logged-in users.
+
 import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import currentUser, { refreshCurrentUser } from "./currentUser";
 
 import Header from "./components/Header";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Home from "./components/Home";
+import About from "./components/About";
 import ProviderSearch from "./components/ProviderSearch";
 import IncomingRequest from "./components/IncomingRequest";
 import SentRequests from "./components/SentRequests";
 import ScheduledSessions from "./components/ScheduledSessions";
 import Register from "./components/Register";
 import Login from "./components/Login";
-
-// NEW - My Profile
 import MyProfile from "./components/MyProfile";
 
-function App() {
+import "./App.css";
 
-    // Store logged-in user information
+function App() {
     const [user, setUser] = useState(currentUser);
 
-    // NEW - Refresh user after profile update
+    // Refresh user's name and skills after saving a profile.
     function handleProfileUpdate() {
-
-        const updatedUser = refreshCurrentUser();
-
-        setUser(updatedUser);
+        setUser(refreshCurrentUser());
     }
 
-    // If user is not logged in
-    if (!user) {
-
-        return (
-            <>
-                <Header />
-
-                <Routes>
-
-                    <Route
-                        path="/login"
-                        element={<Login />}
-                    />
-
-                    <Route
-                        path="/register"
-                        element={<Register />}
-                    />
-
-                    <Route
-                        path="*"
-                        element={<Navigate to="/login" replace />}
-                    />
-
-                </Routes>
-            </>
-        );
-    }
-
-    // If user is logged in
     return (
         <>
             <Header />
+            <Navbar user={user} />
 
-            <Navbar />
+            <main id="main-content">
+                <Routes>
+                    {/* Public pages */}
 
-            <Routes>
+                    <Route path="/" element={<Home user={user} />} />
+                    <Route path="/about" element={<About />} />
 
-                <Route
-                    path="/"
-                    element={<ProviderSearch />}
-                />
+                    {user ? (
+                        <>
+                            {/* Pages for logged-in users */}
 
-                <Route
-                    path="/incoming-requests"
-                    element={<IncomingRequest />}
-                />
+                            <Route
+                                path="/discover"
+                                element={<ProviderSearch />}
+                            />
 
-                <Route
-                    path="/sent-requests"
-                    element={<SentRequests />}
-                />
+                            <Route
+                                path="/incoming-requests"
+                                element={<IncomingRequest />}
+                            />
 
-                <Route
-                    path="/scheduled-sessions"
-                    element={<ScheduledSessions />}
-                />
+                            <Route
+                                path="/sent-requests"
+                                element={<SentRequests />}
+                            />
 
-                {/* NEW - My Profile Route */}
+                            <Route
+                                path="/scheduled-sessions"
+                                element={<ScheduledSessions />}
+                            />
 
-                <Route
-                    path="/my-profile"
-                    element={
-                        <MyProfile
-                            onProfileUpdate={handleProfileUpdate}
-                        />
-                    }
-                />
+                            <Route
+                                path="/my-profile"
+                                element={
+                                    <MyProfile
+                                        onProfileUpdate={handleProfileUpdate}
+                                    />
+                                }
+                            />
 
-                <Route
-                    path="*"
-                    element={<Navigate to="/" replace />}
-                />
+                            <Route
+                                path="*"
+                                element={<Navigate to="/" replace />}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            {/* Pages for visitors */}
 
-            </Routes>
+                            <Route path="/login" element={<Login />} />
+
+                            <Route path="/register" element={<Register />} />
+
+                            <Route
+                                path="*"
+                                element={<Navigate to="/login" replace />}
+                            />
+                        </>
+                    )}
+                </Routes>
+            </main>
+
+            <Footer />
         </>
     );
 }

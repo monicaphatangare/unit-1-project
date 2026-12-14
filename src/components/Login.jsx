@@ -1,3 +1,5 @@
+// Checks login credentials and opens Discover Partners.
+
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -9,9 +11,9 @@ import {
 
 import "./Login.css";
 
-// Reusable password eye icon
+// Reusable password visibility icon
+// Used in both Login and Register components
 export function EyeIcon({ visible }) {
-
     return (
         <svg
             width="20"
@@ -22,93 +24,85 @@ export function EyeIcon({ visible }) {
             strokeWidth="2"
             aria-hidden="true"
         >
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7" />
+            {/* Eye shape */}
+
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+
+            {/* Eye pupil */}
 
             <circle cx="12" cy="12" r="3" />
 
-            {visible && (
-                <line x1="3" y1="3" x2="21" y2="21" />
-            )}
+            {/* Slash when password is visible */}
+
+            {visible && <path d="M3 3l18 18" />}
         </svg>
     );
 }
 
 function Login() {
-
-    // Store login information
+    // Store login form values
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    // Control password visibility
     const [showPassword, setShowPassword] = useState(false);
-
     const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false);
 
+    // Read registration success message
     const location = useLocation();
 
-    // Login user
-    async function handleLogin(e) {
-
-        e.preventDefault();
+    // Validate and login user
+    async function handleLogin(event) {
+        event.preventDefault();
         setError("");
 
-        // Check mandatory fields
-        if (!email.trim() || !password.trim()) {
+        // Validate required fields
+        if (!email.trim() || !password) {
             setError("Email and password are required.");
             return;
         }
 
         // Validate email format
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-            setError("Enter a valid email address.");
+            setError("Please enter a valid email address.");
             return;
         }
 
-        // Get users from LocalStorage
-        const users = getUsers();
-
-        // Find existing user
-        const user = users.find(
-            user => user.email.toLowerCase() ===
-                email.trim().toLowerCase()
-        );
-
-        // User does not exist
-        if (!user) {
-            setError("Account not found. Please register.");
-            return;
-        }
+        setSaving(true);
 
         try {
+            // Find registered user by email
+            const user = getUsers().find(
+                u => u.email.toLowerCase() ===
+                    email.trim().toLowerCase()
+            );
 
-            // Check password
-            const validPassword = await validateLogin(user, password);
-
-            if (!validPassword) {
+            if (!user) {
+                setError("Account not found. Please register.");
+            } else if (!(await validateLogin(user, password))) {
                 setError("Incorrect password.");
-                return;
+            } else {
+                // Save logged-in user ID
+                loginUser(user.id);
+
+                // Reload application with logged-in user
+                window.location.replace("/discover");
             }
-
-            // Save logged-in user ID
-            loginUser(user.id);
-
-            // Open Discover Partners page
-            window.location.replace("/");
-
         } catch {
             setError("Unable to login. Please try again.");
+        } finally {
+            setSaving(false);
         }
     }
 
     return (
         <div className="login-container">
-
             <h1>Login</h1>
 
             {/* Registration success message */}
 
             {location.state?.message && (
-                <p className="login-success">
+                <p className="auth-success" role="status">
                     {location.state.message}
                 </p>
             )}
@@ -118,67 +112,57 @@ function Login() {
                 onSubmit={handleLogin}
                 noValidate
             >
-
-                {/* Email */}
-
-                <label htmlFor="loginEmail">Email Address *</label>
+                <label htmlFor="email">Email Address</label>
 
                 <input
-                    id="loginEmail"
+                    id="email"
                     type="email"
+                    autoComplete="email"
                     value={email}
-                    placeholder="Enter email"
                     onChange={e => setEmail(e.target.value)}
-                    required
                 />
 
-                {/* Password */}
-
-                <label htmlFor="loginPassword">Password *</label>
+                <label htmlFor="password">Password</label>
 
                 <div className="password-container">
-
                     <input
-                        id="loginPassword"
+                        id="password"
                         type={showPassword ? "text" : "password"}
-                        value={password}
-                        placeholder="Enter password"
-                        onChange={e => setPassword(e.target.value)}
                         autoComplete="current-password"
-                        required
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
                     />
-
-                    {/* Show or hide password */}
 
                     <button
                         type="button"
                         className="password-toggle"
-                        aria-label={showPassword
-                            ? "Hide password" : "Show password"}
+                        aria-label={
+                            showPassword
+                                ? "Hide password"
+                                : "Show password"
+                        }
                         onClick={() => setShowPassword(!showPassword)}
                     >
                         <EyeIcon visible={showPassword} />
                     </button>
-
                 </div>
 
                 {/* Display error message */}
 
                 {error && (
-                    <p className="login-error">{error}</p>
+                    <p className="auth-error" role="alert">
+                        {error}
+                    </p>
                 )}
 
-                <button type="submit">Login</button>
-
+                <button type="submit" disabled={saving}>
+                    {saving ? "Logging in..." : "Login"}
+                </button>
             </form>
 
-            {/* Registration link */}
-
             <p className="login-footer">
-                Don't have an account?{" "}
-                <Link to="/register">Register</Link>
+                New user? <Link to="/register">Register</Link>
             </p>
-
         </div>
     );
 }

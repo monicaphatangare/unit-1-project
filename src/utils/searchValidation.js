@@ -1,6 +1,6 @@
-// Validate search input
-function validateSearch(value) {
+// Validate search input as the user types
 
+function validateSearch(value) {
     // Allow empty search
     if (value === "") {
         return "";
@@ -11,12 +11,12 @@ function validateSearch(value) {
         return "Maximum 50 characters are allowed.";
     }
 
-    // Check leading and trailing spaces
+    // Prevent leading and trailing spaces
     if (value !== value.trim()) {
         return "Spaces are not allowed at the beginning or end.";
     }
 
-    // Allow .NET while typing
+    // Allow .NET and its partial spelling while typing
     if ([".", ".n", ".ne", ".net"].includes(value.toLowerCase())) {
         return "";
     }
@@ -26,12 +26,12 @@ function validateSearch(value) {
         return "Search must start with a letter.";
     }
 
-    // Allow only letters, numbers, spaces, #, . and +
+    // Allow letters, numbers and selected special characters
     if (/[^a-zA-Z0-9 #.+]/.test(value)) {
         return "Only letters, numbers, spaces, #, . and + are allowed.";
     }
 
-    // Do not allow consecutive spaces
+    // Prevent consecutive spaces
     if (value.includes("  ")) {
         return "Multiple consecutive spaces are not allowed.";
     }
@@ -39,20 +39,23 @@ function validateSearch(value) {
     return "";
 }
 
-// NEW - Validate skill before adding to profile
+// Validate skills before saving to profile
 function validateSkill(value) {
-
-    // Skill cannot be empty
-    if (value.trim() === "") {
+    if (!value.trim()) {
         return "Please enter a skill.";
     }
 
-    // Do not allow incomplete .NET skill
+    // Do not allow incomplete .NET skill names
     if ([".", ".n", ".ne"].includes(value.toLowerCase())) {
         return "Please enter a complete skill name.";
     }
 
-    // Reuse existing search validation
+    // None is reserved for optional teaching skill
+    if (value.toLowerCase() === "none") {
+        return "None is reserved for no offered skill.";
+    }
+
+    // Reuse search validation
     return validateSearch(value);
 }
 

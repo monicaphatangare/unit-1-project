@@ -1,28 +1,108 @@
+/* Desktop navigation */
+
 .navbar {
+    background: #263548;
+    padding: 12px 15px;
+}
+
+.nav-links {
     display: flex;
     justify-content: center;
-    gap: 15px;
-    padding: 15px;
-    background: #263548;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .navbar a {
     color: white;
     text-decoration: none;
-    padding: 10px 15px;
+    padding: 10px 12px;
     border-radius: 5px;
 }
+
+/* Selected link and hover effect */
 
 .navbar a:hover,
 .navbar a.active {
     background: #2563eb;
 }
 
-/* Mobile */
+/* Logged-in user */
+
+.logged-in-user {
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+/* Logout button */
+
+.logout-button {
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+/* Hide hamburger menu on desktop */
+
+.mobile-nav-bar {
+    display: none;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .nav-links {
+        gap: 6px;
+    }
+
+    .navbar a {
+        padding: 9px;
+    }
+}
+
+/* Mobile hamburger menu */
 
 @media (max-width: 600px) {
-    .navbar {
+    .mobile-nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: white;
+        font-weight: bold;
+    }
+
+    .hamburger-button {
+        background: transparent;
+        color: white;
+        border: 1px solid #ffffff66;
+        border-radius: 5px;
+        width: 44px;
+        height: 44px;
+        font-size: 26px;
+        cursor: pointer;
+    }
+
+    /* Hide navigation links initially */
+
+    .nav-links {
+        display: none;
+    }
+
+    /* Display links after clicking hamburger */
+
+    .nav-links.open {
+        display: flex;
         flex-direction: column;
-        text-align: center;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 12px;
+    }
+
+    .navbar a,
+    .logged-in-user {
+        padding: 10px;
     }
 }

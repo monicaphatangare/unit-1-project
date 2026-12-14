@@ -1,21 +1,27 @@
+// Creates a learning session for an accepted exchange.
+
 import { useState } from "react";
 import currentUser from "../currentUser";
 import { saveSession } from "../utils/sessionStorage";
+
 import "./ScheduleSession.css";
 
 function ScheduleSession({ request, onUpdate }) {
-
+    // Control schedule form visibility
     const [showForm, setShowForm] = useState(false);
+
+    // Store session information
     const [date, setDate] = useState("");
     const [time, setTime] = useState("");
     const [duration, setDuration] = useState("");
     const [description, setDescription] = useState("");
+
+    // Store messages
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
     // Schedule learning session
     function handleSchedule(event) {
-
         event.preventDefault();
 
         setError("");
@@ -33,13 +39,15 @@ function ScheduleSession({ request, onUpdate }) {
             return;
         }
 
-        // Prevent past date and time
-        if (new Date(date + "T" + time) <= new Date()) {
+        // Prevent scheduling sessions in the past
+        const startTime = new Date(date + "T" + time);
+
+        if (!(startTime.getTime() > Date.now())) {
             setError("Please select a future date and time.");
             return;
         }
 
-        // Create session
+        // Create new learning session
         const session = {
             id: Date.now(),
             exchangeRequestId: request.id,
@@ -55,45 +63,39 @@ function ScheduleSession({ request, onUpdate }) {
 
         // Save session in LocalStorage
         try {
-
-            const saved = saveSession(session, currentUser.id);
+            const saved = saveSession(
+                session,
+                currentUser.id
+            );
 
             if (saved) {
                 setMessage("Session created successfully!");
-                setShowForm(false);
 
+                // Close form and clear input fields
+                setShowForm(false);
                 setDate("");
                 setTime("");
                 setDuration("");
                 setDescription("");
-            // Refresh parent component
+
+                // Notify parent component
                 if (onUpdate) {
                     onUpdate();
                 }
-
             } else {
-
                 setError("Unable to schedule session.");
             }
-
         } catch {
             setError("Unable to save session.");
         }
     }
 
-    // Only accepted requests allow scheduling
-    if (request.status !== "Accepted" ||
-        request.senderId !== currentUser.id) {
-
-        return null;
-    }
-
     return (
         <div>
 
-            {/* Schedule Session Button */}
+            {/* Schedule session button */}
 
-            {!showForm && (
+            {request.status === "Accepted" && !showForm && (
                 <button
                     className="schedule-button"
                     onClick={() => {
@@ -106,88 +108,96 @@ function ScheduleSession({ request, onUpdate }) {
                 </button>
             )}
 
-            {/* Schedule Session Form */}
+            {/* Schedule session form */}
 
             {showForm && (
-
                 <form
                     className="session-form"
                     onSubmit={handleSchedule}
                 >
+                    <h4>Schedule Learning Session</h4>
 
-                    <h3>Schedule Learning Session</h3>
-
-                    {/* Fixed Learning Skill */}
+                    {/* Fixed learning skill */}
 
                     <p>
                         <strong>Skill: </strong>
                         {request.skillToLearn}
                     </p>
 
-                    {/* Session Date */}
+                    {/* Session date */}
 
-                    <label htmlFor="session-date">Session Date</label>
+                    <label htmlFor={"session-date-" + request.id}>
+                        Session Date
+                    </label>
 
                     <input
-                        id="session-date"
+                        id={"session-date-" + request.id}
                         type="date"
                         value={date}
-                        onChange={(event) =>
+                        onChange={event =>
                             setDate(event.target.value)
                         }
                         required
                     />
 
-                    {/* Start Time */}
+                    {/* Session start time */}
 
-                    <label htmlFor="session-time">Start Time</label>
+                    <label htmlFor={"session-time-" + request.id}>
+                        Start Time
+                    </label>
 
                     <input
-                        id="session-time"
+                        id={"session-time-" + request.id}
                         type="time"
                         value={time}
-                        onChange={(event) =>
+                        onChange={event =>
                             setTime(event.target.value)
                         }
                         required
                     />
 
-                    {/* Duration */}
+                    {/* Session duration */}
 
-                    <label htmlFor="session-duration">Duration</label>
+                    <label htmlFor={"session-duration-" + request.id}>
+                        Duration
+                    </label>
 
                     <select
-                        id="session-duration"
+                        id={"session-duration-" + request.id}
                         value={duration}
-                        onChange={(event) =>
+                        onChange={event =>
                             setDuration(event.target.value)
                         }
                         required
                     >
                         <option value="">Select Duration</option>
+
                         <option value="30">30 Minutes</option>
+
                         <option value="60">1 Hour</option>
+
                         <option value="90">1.5 Hours</option>
+
                         <option value="120">2 Hours</option>
                     </select>
 
-                    {/* Optional Description */}
+                    {/* Optional description */}
 
-                    <label htmlFor="session-description">
+                    <label htmlFor={"session-description-" + request.id}>
                         Description (Optional)
                     </label>
 
                     <textarea
-                        id="session-description"
+                        id={"session-description-" + request.id}
                         rows="4"
                         placeholder="Enter meeting link, message, phone number or additional instructions..."
                         value={description}
-                        onChange={(event) =>
+                        onChange={event =>
                             setDescription(event.target.value)
                         }
                     />
 
-                    {/* Error Message */}
+                    {/* Error message */}
 
                     {error && (
                         <p className="session-error">
@@ -195,7 +205,7 @@ function ScheduleSession({ request, onUpdate }) {
                         </p>
                     )}
 
-                    {/* Confirm Button */}
+                    {/* Confirm session */}
 
                     <button
                         type="submit"
@@ -204,7 +214,7 @@ function ScheduleSession({ request, onUpdate }) {
                         Confirm Session
                     </button>
 
-                    {/* Cancel Button */}
+                    {/* Close form without scheduling */}
 
                     <button
                         type="button"
@@ -213,19 +223,16 @@ function ScheduleSession({ request, onUpdate }) {
                     >
                         Cancel
                     </button>
-
                 </form>
-
             )}
 
-            {/* Success Message */}
+            {/* Success message */}
 
             {message && (
                 <p className="session-success" role="status">
                     {message}
                 </p>
             )}
-
         </div>
     );
 }

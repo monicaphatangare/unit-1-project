@@ -1,158 +1,104 @@
+// Displays sent requests and allows learners to complete exchanges.
+
 import { useState } from "react";
-import currentUser from "../currentUser";
 import { getUsers } from "../utils/userStorage";
+import currentUser from "../currentUser";
 
 import {
     getRequests,
     canCompleteExchange,
-    completeExchangeRequest,
-    cancelExchangeRequest
+    completeExchangeRequest
 } from "../utils/exchangeRequest";
 
+import ConfirmModal from "./ConfirmModal";
 import ScheduleSession from "./ScheduleSession";
+
 import "./IncomingRequest.css";
 
 function SentRequests() {
-
-    // Get users from LocalStorage
+    // Get registered users
     const providers = getUsers();
 
-    // Store requests
+    // Store exchange requests
     const [requests, setRequests] = useState(getRequests());
 
     // Store confirmation message
     const [message, setMessage] = useState("");
+
+    // Store request ID selected for completion
+    const [confirmId, setConfirmId] = useState(null);
 
     // Get requests sent by current user
     const sentRequests = requests.filter(
         request => request.senderId === currentUser.id
     );
 
-    // Get pending requests
+    // Separate requests based on their status
     const pendingRequests = sentRequests.filter(
         request => request.status === "Pending"
     );
 
-    // Get accepted requests
     const acceptedRequests = sentRequests.filter(
         request => request.status === "Accepted"
     );
 
-    // Get rejected requests
     const rejectedRequests = sentRequests.filter(
         request => request.status === "Rejected"
     );
 
-    // Get completed requests
     const completedRequests = sentRequests.filter(
         request => request.status === "Completed"
     );
 
-    // Get cancelled requests
+    // Retain previously cancelled exchange history
     const cancelledRequests = sentRequests.filter(
         request => request.status === "Cancelled"
     );
 
-
-    // Complete accepted exchange
+    // Check whether exchange can be completed
     function handleCompleteExchange(requestId) {
-
-        // Check whether exchange can be completed
         if (!canCompleteExchange(requestId, currentUser.id)) {
-
             setMessage(
-                "At least one learning session must be completed " +
-                "and all remaining sessions must have ended."
+                "At least one non-cancelled session must exist " +
+                "and all must have ended."
             );
 
             return;
         }
 
-        const confirmed = window.confirm(
-            "Are you sure you want to complete this exchange? " +
-            "You will not be able to schedule additional sessions."
-        );
-
-        if (confirmed) {
-
-            try {
-
-                const completed = completeExchangeRequest(
-                    requestId,
-                    currentUser.id
-                );
-
-                if (completed) {
-
-                    setRequests(getRequests());
-
-                    setMessage(
-                        "Exchange completed successfully."
-                    );
-
-                } else {
-
-                    setMessage(
-                        "Unable to complete exchange."
-                    );
-                }
-
-            } catch {
-
-                setMessage(
-                    "Unable to complete exchange. Please try again."
-                );
-            }
-        }
+        // Open confirmation modal
+        setConfirmId(requestId);
     }
 
+    // Complete exchange after user confirms
+    function confirmComplete() {
+        try {
+            const saved = completeExchangeRequest(
+                confirmId,
+                currentUser.id
+            );
 
-    // Cancel accepted exchange
-    function handleCancelExchange(requestId) {
+            // Refresh request list
+            setRequests(getRequests());
 
-        const confirmed = window.confirm(
-            "Are you sure you want to cancel this exchange? " +
-            "All remaining scheduled sessions will also be cancelled."
-        );
-
-        if (confirmed) {
-
-            try {
-
-                const cancelled = cancelExchangeRequest(
-                    requestId,
-                    currentUser.id
-                );
-
-                if (cancelled) {
-
-                    setRequests(getRequests());
-
-                    setMessage(
-                        "Exchange cancelled successfully."
-                    );
-
-                } else {
-
-                    setMessage(
-                        "Unable to cancel exchange."
-                    );
-                }
-
-            } catch {
-
-                setMessage(
-                    "Unable to cancel exchange. Please try again."
-                );
+            if (saved) {
+                setMessage("Exchange completed successfully.");
+            } else {
+                setMessage("Unable to complete exchange.");
             }
+        } catch {
+            setMessage(
+                "Unable to complete exchange. Please try again."
+            );
         }
+
+        // Close confirmation modal
+        setConfirmId(null);
     }
 
-
-    // Display request card
+    // Display individual request card
     function displayRequest(request) {
-
-        // Find receiver
+        // Find receiver information
         const receiver = providers.find(
             provider => provider.id === request.receiverId
         );
@@ -160,65 +106,44 @@ function SentRequests() {
         return (
             <div className="request-card" key={request.id}>
 
-                {/* Receiver Avatar */}
+                {/* Receiver avatar */}
 
                 {receiver && receiver.profilePicture ? (
-
                     <img
                         className="sender-picture"
                         src={receiver.profilePicture}
                         alt={receiver.name}
                     />
-
                 ) : (
-
                     <div className="provider-avatar">
-
-                        {receiver ?
-                            receiver.name.charAt(0) : "?"}
-
+                        {receiver ? receiver.name.charAt(0) : "?"}
                     </div>
-
                 )}
 
+                {/* Receiver name */}
 
-                {/* Receiver Name */}
-
-                <h2>
-                    {receiver ?
-                        receiver.name : "Unknown member"}
-                </h2>
-
-
-                {/* Teaching Skill */}
+                <h3>
+                    {receiver ? receiver.name : "Unknown member"}
+                </h3>
 
                 <p>
                     <strong>Offering to Teach: </strong>
                     {request.skillToTeach || "None"}
                 </p>
 
-
-                {/* Learning Skill */}
-
                 <p>
                     <strong>Wants to Learn: </strong>
                     {request.skillToLearn}
                 </p>
 
-
-                {/* Introductory Message */}
+                {/* Optional introductory message */}
 
                 {request.message && (
-
                     <p>
                         <strong>Message: </strong>
                         {request.message}
                     </p>
-
                 )}
-
-
-                {/* Request Date */}
 
                 <p>
                     <strong>Date: </strong>
@@ -228,28 +153,20 @@ function SentRequests() {
                     ).toLocaleDateString()}
                 </p>
 
-
-                {/* Request Status */}
+                {/* Request status */}
 
                 <p>
                     <strong>Status: </strong>
 
                     <span className={request.status.toLowerCase()}>
-
                         {request.status}
-
                     </span>
                 </p>
 
-
-                {/* Accepted Exchange Actions */}
+                {/* Schedule sessions only for accepted exchanges */}
 
                 {request.status === "Accepted" && (
-
                     <>
-
-                        {/* Schedule Learning Session */}
-
                         <ScheduleSession
                             request={request}
                             onUpdate={() =>
@@ -257,8 +174,7 @@ function SentRequests() {
                             }
                         />
 
-
-                        {/* Complete Exchange */}
+                        {/* Complete exchange button */}
 
                         <button
                             type="button"
@@ -269,126 +185,69 @@ function SentRequests() {
                         >
                             Complete Exchange
                         </button>
-
-
-                        {/* Cancel Exchange */}
-
-                        <button
-                            type="button"
-                            className="cancel-exchange-button"
-                            onClick={() =>
-                                handleCancelExchange(request.id)
-                            }
-                        >
-                            Cancel Exchange
-                        </button>
-
                     </>
-
                 )}
 
-
-                {/* Completed Exchange */}
+                {/* Completed exchange information */}
 
                 {request.status === "Completed" && (
+                    <p className="completed">
+                        Exchange completed successfully.
 
-                    <>
+                        {" "}
 
-                        {request.completedDate && (
-
-                            <p>
-                                <strong>Completed On: </strong>
-
-                                {new Date(
-                                    request.completedDate
-                                ).toLocaleDateString()}
-                            </p>
-
-                        )}
-
-                        <p className="completed">
-                            Exchange completed successfully.
-                        </p>
-
-                        <p>
-                            You can send a new exchange request.
-                        </p>
-
-                    </>
-
+                        {request.completedDate &&
+                            new Date(
+                                request.completedDate
+                            ).toLocaleDateString()}
+                    </p>
                 )}
 
-
-                {/* Cancelled Exchange */}
+                {/* Previously cancelled exchange history */}
 
                 {request.status === "Cancelled" && (
-
                     <>
-
-                        {request.cancelledDate && (
-
-                            <p>
-                                <strong>Cancelled On: </strong>
-
-                                {new Date(
-                                    request.cancelledDate
-                                ).toLocaleDateString()}
-                            </p>
-
-                        )}
-
-                        <p>
-                            <strong>Cancelled By: </strong>
-
-                            {request.cancelledBy === currentUser.id
-                                ? "You"
-                                : receiver?.name || "Provider"}
-                        </p>
-
                         <p className="cancelled">
                             Exchange cancelled.
+
+                            {" "}
+
+                            {request.cancelledDate &&
+                                new Date(
+                                    request.cancelledDate
+                                ).toLocaleDateString()}
                         </p>
 
                         <p>
-                            You can send a new exchange request.
+                            Cancelled by: {
+                                request.cancelledBy === currentUser.id
+                                    ? "You"
+                                    : providers.find(
+                                        u => u.id === request.cancelledBy
+                                    )?.name || "Other participant"
+                            }
                         </p>
-
                     </>
-
                 )}
-
             </div>
         );
     }
 
-
     return (
         <div className="incoming-container">
-
             <h1>Sent Requests</h1>
+
+            {/* Display confirmation message */}
+
+            {message && (
+                <p role="status">{message}</p>
+            )}
 
             <p>{sentRequests.length} requests sent</p>
 
-
-            {/* Confirmation Message */}
-
-            {message && (
-
-                <p role="status">
-                    {message}
-                </p>
-
-            )}
-
-
-            {/* No Requests */}
-
             {sentRequests.length === 0 && (
-
                 <p>You have no sent requests.</p>
-
             )}
-
 
             {/* Pending Requests */}
 
@@ -397,17 +256,12 @@ function SentRequests() {
             </h2>
 
             {pendingRequests.length === 0 && (
-
                 <p>No pending requests.</p>
-
             )}
 
             <div className="request-grid">
-
                 {pendingRequests.map(displayRequest)}
-
             </div>
-
 
             {/* Accepted Requests */}
 
@@ -416,17 +270,12 @@ function SentRequests() {
             </h2>
 
             {acceptedRequests.length === 0 && (
-
                 <p>No accepted requests.</p>
-
             )}
 
             <div className="request-grid">
-
                 {acceptedRequests.map(displayRequest)}
-
             </div>
-
 
             {/* Rejected Requests */}
 
@@ -435,17 +284,12 @@ function SentRequests() {
             </h2>
 
             {rejectedRequests.length === 0 && (
-
                 <p>No rejected requests.</p>
-
             )}
 
             <div className="request-grid">
-
                 {rejectedRequests.map(displayRequest)}
-
             </div>
-
 
             {/* Completed Requests */}
 
@@ -454,36 +298,37 @@ function SentRequests() {
             </h2>
 
             {completedRequests.length === 0 && (
-
                 <p>No completed requests.</p>
-
             )}
 
             <div className="request-grid">
-
                 {completedRequests.map(displayRequest)}
-
             </div>
 
-
-            {/* Cancelled Requests */}
+            {/* Previously Cancelled Requests */}
 
             <h2>
                 Cancelled Requests ({cancelledRequests.length})
             </h2>
 
             {cancelledRequests.length === 0 && (
-
                 <p>No cancelled requests.</p>
-
             )}
 
             <div className="request-grid">
-
                 {cancelledRequests.map(displayRequest)}
-
             </div>
 
+            {/* Reusable confirmation modal */}
+
+            {confirmId !== null && (
+                <ConfirmModal
+                    title="Complete Exchange"
+                    message="Complete this exchange? No more sessions can be scheduled."
+                    onConfirm={confirmComplete}
+                    onClose={() => setConfirmId(null)}
+                />
+            )}
         </div>
     );
 }

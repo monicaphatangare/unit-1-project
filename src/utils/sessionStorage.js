@@ -1,40 +1,56 @@
+// Contains business rules for managing learning sessions.
+
 import {
     getRequests,
     getSessionEndTime
-} from "./exchangeRequest";
+} from "./exchangeRequest.js";
 
-// Get all sessions
+// Get all learning sessions from LocalStorage
 function getSessions() {
+    const data = localStorage.getItem("learningSessions");
 
-    const sessions = localStorage.getItem("learningSessions");
+    if (data === null) {
+        return [];
+    }
 
-    return sessions ? JSON.parse(sessions) : [];
+    return JSON.parse(data);
 }
 
-// Check if exchange is accepted
+// Check whether the related exchange is still accepted
 function isActiveExchange(requestId) {
-
-    const request = getRequests().find(
-        (request) => request.id === requestId
+    return getRequests().some(
+        r => r.id === requestId && r.status === "Accepted"
     );
-
-    return request && request.status === "Accepted";
 }
 
-// Save a new session
+// Save a new learning session
 function saveSession(session, userId) {
-
     const request = getRequests().find(
-        (request) => request.id === session.exchangeRequestId
+        r => r.id === session.exchangeRequestId
     );
 
-    // Only accepted requests allow scheduling
-    if (!request || request.status !== "Accepted") {
+    // Only learner can schedule an accepted exchange
+    if (!request ||
+        request.status !== "Accepted" ||
+        request.senderId !== userId) {
+
         return false;
     }
 
-    // Only the learner can schedule sessions
-    if (request.senderId !== userId) {
+    // Validate participants and learning skill
+    if (session.learnerId !== request.senderId ||
+        session.teacherId !== request.receiverId ||
+        session.skill !== request.skillToLearn) {
+
+        return false;
+    }
+
+    // Validate future date and duration
+    if (!(new Date(
+        session.date + "T" + session.time
+    ).getTime() > Date.now()) ||
+        ![30, 60, 90, 120].includes(Number(session.duration))) {
+
         return false;
     }
 
@@ -50,38 +66,43 @@ function saveSession(session, userId) {
     return true;
 }
 
-// Cancel a session
-function cancelSession(sessionId, userId) {
-
-    const sessions = getSessions();
-
-    const session = sessions.find(
-        (session) => session.id === sessionId
-    );
-
-    // Only scheduled sessions can be cancelled
+// Check whether a session can be cancelled or rescheduled
+function canChangeSession(session, userId) {
     if (!session || session.status !== "Scheduled") {
         return false;
     }
 
-    // Only participants can cancel
+    // Only session participants can make changes
     if (session.teacherId !== userId &&
         session.learnerId !== userId) {
 
         return false;
     }
 
-    // NEW - Ended sessions cannot be cancelled
+    // Session must not have ended
     if (!(getSessionEndTime(session) > Date.now())) {
         return false;
     }
 
-    // Exchange must be active
-    if (!isActiveExchange(session.exchangeRequestId)) {
+    return isActiveExchange(session.exchangeRequestId);
+}
+
+// Cancel an individual session, not the entire exchange
+function cancelSession(sessionId, userId) {
+    const sessions = getSessions();
+
+    const session = sessions.find(
+        s => s.id === sessionId
+    );
+
+    if (!canChangeSession(session, userId)) {
         return false;
     }
 
+    // Retain cancelled session in history
     session.status = "Cancelled";
+    session.cancelledBy = userId;
+    session.cancelledDate = new Date().toISOString();
 
     localStorage.setItem(
         "learningSessions",
@@ -91,52 +112,26 @@ function cancelSession(sessionId, userId) {
     return true;
 }
 
-// Reschedule a session
-function rescheduleSession(
-    sessionId, userId, date, time, duration
-) {
-
+// Reschedule an existing session
+function rescheduleSession(sessionId, userId, date, time, duration) {
     const sessions = getSessions();
 
     const session = sessions.find(
-        (session) => session.id === sessionId
+        s => s.id === sessionId
     );
 
-    // Only scheduled sessions can be rescheduled
-    if (!session || session.status !== "Scheduled") {
+    if (!canChangeSession(session, userId)) {
         return false;
     }
 
-    // Only participants can reschedule
-    if (session.teacherId !== userId &&
-        session.learnerId !== userId) {
+    // Validate new date, time and duration
+    if (!(new Date(date + "T" + time).getTime() > Date.now()) ||
+        ![30, 60, 90, 120].includes(Number(duration))) {
 
         return false;
     }
 
-    // NEW - Ended sessions cannot be rescheduled
-    if (!(getSessionEndTime(session) > Date.now())) {
-        return false;
-    }
-
-    // Cannot reschedule a completed exchange
-    if (!isActiveExchange(session.exchangeRequestId)) {
-        return false;
-    }
-
-    // Validate new date and time
-    const newDate = new Date(date + "T" + time);
-
-    if (isNaN(newDate.getTime()) || newDate <= new Date()) {
-        return false;
-    }
-
-    // Validate duration
-    if (![30, 60, 90, 120].includes(Number(duration))) {
-        return false;
-    }
-
-    // Update session details
+    // Update the existing session instead of creating a new one
     session.date = date;
     session.time = time;
     session.duration = Number(duration);

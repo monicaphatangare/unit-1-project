@@ -1,128 +1,87 @@
+// Displays a partner profile and starts an exchange request.
+
 import { useState } from "react";
 import currentUser from "../currentUser";
 import ExchangeRequest from "./ExchangeRequest";
-import { getRequests } from "../utils/exchangeRequest";
+import { getActiveRequest } from "../utils/exchangeRequest";
+
 import "./ProviderSearch.css";
 import "./ExchangeRequest.css";
 
 function ProviderProfile({ provider, searchedSkill, onClose }) {
-
-    // Control exchange request form
+    // Control exchange request form visibility
     const [showExchange, setShowExchange] = useState(false);
 
-    // Track successful request
+    // Track successful request submission
     const [requestSent, setRequestSent] = useState(false);
 
     // Get provider availability
-    let availability = [];
+    const availability = Array.isArray(provider.availability)
+        ? provider.availability
+        : [];
 
-    if (Array.isArray(provider.availability)) {
-        availability = provider.availability;
-    }
-
-    // Prevent self-request
+    // Check whether provider is current user
     const isCurrentUser = currentUser.id === provider.id;
 
-    // Get existing exchange requests
-    const requests = getRequests();
-
-    // Find existing active request for same provider and skill
-    const existingRequest = requests.find(request =>
-
-        request.senderId === currentUser.id &&
-
-        request.receiverId === provider.id &&
-
-        request.skillToLearn.toLowerCase() ===
-            (searchedSkill || "").toLowerCase() &&
-
-        (request.status === "Pending" ||
-         request.status === "Accepted")
-    );
-
-
-    // Open exchange request form
-    function openExchange() {
-
-        setShowExchange(true);
-    }
-
-
-    // Return to profile
-    function closeExchange() {
-
-        setShowExchange(false);
-    }
-
-
-    // Called after successfully sending request
-    function handleRequestSent() {
-
-        setRequestSent(true);
-    }
-
+    // Check for an existing Pending or Accepted request
+    const existingRequest = searchedSkill
+        ? getActiveRequest(
+            currentUser.id,
+            provider.id,
+            searchedSkill
+        )
+        : undefined;
 
     return (
         <div className="modal-overlay">
-
             <div
                 className="profile-modal"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Partner Profile"
             >
-
                 {showExchange ? (
-
                     <ExchangeRequest
                         provider={provider}
                         searchedSkill={searchedSkill}
-                        onClose={closeExchange}
-                        onRequestSent={handleRequestSent}
+                        onClose={() => setShowExchange(false)}
+                        onRequestSent={() => setRequestSent(true)}
                     />
-
                 ) : (
-
                     <>
-
                         <h2>Partner Profile</h2>
 
-                        {/* Provider Avatar */}
+                        {/* Provider avatar */}
 
-                        <div className="provider-avatar">
-                            {(provider.name || "User").charAt(0)}
-                        </div>
+                        {provider.profilePicture ? (
+                            <img
+                                className="sender-picture"
+                                src={provider.profilePicture}
+                                alt={provider.name}
+                            />
+                        ) : (
+                            <div className="provider-avatar">
+                                {(provider.name || "User").charAt(0)}
+                            </div>
+                        )}
 
-
-                        {/* Provider Name */}
-
-                        <h2>{provider.name}</h2>
-
-
-                        {/* Profession */}
+                        <h3>{provider.name}</h3>
 
                         <p className="designation">
                             {provider.designation || "Not provided"}
                         </p>
 
-
-                        {/* Location */}
+                        {/* Personal information */}
 
                         <p>
                             <strong>Location: </strong>
                             {provider.location || "Not provided"}
                         </p>
 
-
-                        {/* Bio */}
-
                         <p>
                             <strong>Bio: </strong>
                             {provider.bio || "Not provided"}
                         </p>
-
-
-                        {/* Email */}
 
                         <p>
                             <strong>Email: </strong>
@@ -132,14 +91,10 @@ function ProviderProfile({ provider, searchedSkill, onClose }) {
                             </a>
                         </p>
 
-
-                        {/* LinkedIn */}
-
                         <p>
                             <strong>LinkedIn: </strong>
 
                             {provider.linkedIn ? (
-
                                 <a
                                     href={provider.linkedIn}
                                     target="_blank"
@@ -147,26 +102,19 @@ function ProviderProfile({ provider, searchedSkill, onClose }) {
                                 >
                                     View LinkedIn Profile
                                 </a>
-
                             ) : (
-
                                 "Not provided"
-
                             )}
                         </p>
 
                         <hr />
 
-
-                        {/* Teaching Skills */}
+                        {/* Teaching and learning skills */}
 
                         <p>
                             <strong>Skills to Teach: </strong>
                             {provider.teach || "Not provided"}
                         </p>
-
-
-                        {/* Learning Skills */}
 
                         <p>
                             <strong>Skills to Learn: </strong>
@@ -174,7 +122,6 @@ function ProviderProfile({ provider, searchedSkill, onClose }) {
                         </p>
 
                         <hr />
-
 
                         {/* Availability */}
 
@@ -185,119 +132,74 @@ function ProviderProfile({ provider, searchedSkill, onClose }) {
                             {provider.timeZone || "Not provided"}
                         </p>
 
-
-                        {/* Available Days and Times */}
-
                         {availability.map((slot, index) => (
-
                             <div
                                 className="availability-slot"
                                 key={index}
                             >
-
                                 <strong>{slot.day}: </strong>
-
                                 {slot.startTime} - {slot.endTime}
-
                             </div>
-
                         ))}
 
-
-                        {/* No Availability */}
-
                         {availability.length === 0 && (
-
                             <p>Availability not provided.</p>
-
                         )}
 
-
-                        {/* Searched Skill */}
+                        {/* Display searched learning skill */}
 
                         {searchedSkill && (
-
                             <p>
                                 <strong>Skill to Learn: </strong>
                                 {searchedSkill}
                             </p>
-
                         )}
 
-
-                        {/* Send Exchange Request Button */}
+                        {/* Allow new requests only without an active request */}
 
                         {searchedSkill &&
                             !isCurrentUser &&
-                            !requestSent &&
                             !existingRequest && (
-
-                            <button
-                                type="button"
-                                className="exchange-button"
-                                onClick={openExchange}
-                            >
-                                Send Exchange Request
-                            </button>
-
+                                <button
+                                    type="button"
+                                    className="exchange-button"
+                                    onClick={() => setShowExchange(true)}
+                                >
+                                    Send Exchange Request
+                                </button>
                         )}
 
+                        {/* Existing Pending request */}
 
-                        {/* Pending Request Message */}
-
-                        {existingRequest &&
-                            existingRequest.status === "Pending" &&
-                            !requestSent && (
-
-                            <p className="pending">
-
-                                Request already sent for {searchedSkill}.
-                                Waiting for provider's response.
-
+                        {existingRequest?.status === "Pending" && (
+                            <p className={
+                                requestSent ? "accepted" : "pending"
+                            }>
+                                {requestSent
+                                    ? "Exchange request sent successfully!"
+                                    : "Request already sent for " +
+                                      searchedSkill +
+                                      ". Waiting for provider's response."
+                                }
                             </p>
-
                         )}
 
+                        {/* Existing Accepted request */}
 
-                        {/* Accepted Request Message */}
-
-                        {existingRequest &&
-                            existingRequest.status === "Accepted" && (
-
+                        {existingRequest?.status === "Accepted" && (
                             <p className="accepted">
-
                                 Request already accepted for {searchedSkill}.
-                                Please check Sent Requests to schedule
-                                a session.
-
+                                Check Sent Requests to schedule a session.
                             </p>
-
                         )}
 
-
-                        {/* Success Message */}
-
-                        {requestSent && (
-
-                            <p className="accepted">
-                                Exchange request sent successfully!
-                            </p>
-
-                        )}
-
-
-                        {/* Prevent Self Request */}
+                        {/* Prevent self-request */}
 
                         {isCurrentUser && (
-
                             <p className="exchange-error">
                                 You cannot send a request to yourself.
                             </p>
-
                         )}
-
-
-                        {/* Close Profile */}
 
                         <button
                             type="button"
@@ -306,13 +208,9 @@ function ProviderProfile({ provider, searchedSkill, onClose }) {
                         >
                             Close Profile
                         </button>
-
                     </>
-
                 )}
-
             </div>
-
         </div>
     );
 }

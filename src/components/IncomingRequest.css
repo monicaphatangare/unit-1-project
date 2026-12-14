@@ -1,4 +1,4 @@
-/* Container */
+/* Page container */
 
 .incoming-container {
     max-width: 1200px;
@@ -6,8 +6,7 @@
     padding: 20px;
 }
 
-
-/* Request Grid */
+/* Display request cards in three columns */
 
 .request-grid {
     display: grid;
@@ -15,8 +14,7 @@
     gap: 20px;
 }
 
-
-/* Request Card */
+/* Individual request card */
 
 .request-card {
     display: flex;
@@ -29,8 +27,7 @@
     overflow-wrap: anywhere;
 }
 
-
-/* Sender Picture */
+/* Profile picture */
 
 .sender-picture {
     width: 55px;
@@ -39,15 +36,15 @@
     object-fit: cover;
 }
 
-
-/* Request Status */
+/* Request status colors */
 
 .pending {
     color: #b7791f;
     font-weight: bold;
 }
 
-.accepted {
+.accepted,
+.completed {
     color: green;
     font-weight: bold;
 }
@@ -57,18 +54,12 @@
     font-weight: bold;
 }
 
-.completed {
-    color: green;
-    font-weight: bold;
-}
-
 .cancelled {
     color: #dc2626;
     font-weight: bold;
 }
 
-
-/* Request Actions */
+/* Request action buttons */
 
 .request-actions,
 .schedule-form {
@@ -77,9 +68,6 @@
     margin-top: 10px;
     flex-wrap: wrap;
 }
-
-
-/* Common Buttons */
 
 .accept-button,
 .reject-button,
@@ -92,22 +80,13 @@
     cursor: pointer;
 }
 
-
-/* Accept Button */
-
 .accept-button {
     background: green;
 }
 
-
-/* Reject Button */
-
 .reject-button {
     background: #dc2626;
 }
-
-
-/* Schedule Button */
 
 .schedule-button {
     background: #2563eb;
@@ -115,47 +94,20 @@
     margin-top: 10px;
 }
 
-
-/* Complete Exchange Button */
+/* Complete exchange button */
 
 .complete-button {
     width: 100%;
     padding: 10px;
     margin-top: 10px;
+    color: white;
     background: green;
-    color: white;
     border: none;
     border-radius: 5px;
     cursor: pointer;
 }
 
-
-/* Cancel Exchange Button */
-
-.cancel-exchange-button {
-    width: 100%;
-    padding: 10px;
-    margin-top: 10px;
-    background: #dc2626;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-
-/* Button Hover */
-
-.accept-button:hover,
-.reject-button:hover,
-.schedule-button:hover,
-.complete-button:hover,
-.cancel-exchange-button:hover {
-    opacity: 0.85;
-}
-
-
-/* Schedule Form */
+/* Schedule form fields */
 
 .schedule-form label,
 .schedule-form input {
@@ -167,30 +119,18 @@
     margin-top: 10px;
 }
 
-
 /* Tablet */
 
 @media (max-width: 1024px) {
-
     .request-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-
 /* Mobile */
 
 @media (max-width: 600px) {
-
     .request-grid {
         grid-template-columns: 1fr;
-    }
-
-    .incoming-container {
-        padding: 15px;
-    }
-
-    .request-actions {
-        flex-direction: column;
     }
 }

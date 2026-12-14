@@ -1,51 +1,55 @@
+// Contains business rules for exchange requests and completion.
+
 // Get all exchange requests from LocalStorage
 function getRequests() {
+    const data = localStorage.getItem("exchangeRequests");
 
-    const requests = localStorage.getItem("exchangeRequests");
-
-    if (requests === null) {
+    if (data === null) {
         return [];
     }
 
-    return JSON.parse(requests);
+    return JSON.parse(data);
 }
 
-
-// Check for duplicate active exchange requests
-function isDuplicateRequest(senderId, receiverId, skillToLearn) {
-
+// Find an active request for the same learner, provider and skill
+function getActiveRequest(senderId, receiverId, skillToLearn) {
     const requests = getRequests();
 
-    const existingRequest = requests.find(request =>
+    const searchedSkill = skillToLearn.trim().toLowerCase();
 
-        request.senderId === senderId &&
+    return requests.find(request => {
+        const sameLearner = request.senderId === senderId;
 
-        request.receiverId === receiverId &&
+        const sameProvider = request.receiverId === receiverId;
 
-        request.skillToLearn.toLowerCase() ===
-            skillToLearn.toLowerCase() &&
+        const sameSkill = (request.skillToLearn || "")
+            .trim()
+            .toLowerCase() === searchedSkill;
 
-        (request.status === "Pending" ||
-         request.status === "Accepted")
-    );
+        const active =
+            request.status === "Pending" ||
+            request.status === "Accepted";
 
-    if (existingRequest) {
+        // All conditions must match
+        return sameLearner &&
+               sameProvider &&
+               sameSkill &&
+               active;
+    });
+}
 
+// Check whether an active duplicate request exists
+function isDuplicateRequest(senderId, receiverId, skillToLearn) {
+    if (getActiveRequest(senderId, receiverId, skillToLearn)) {
         return true;
-
     } else {
-
         return false;
     }
 }
 
-
-// Save exchange request in LocalStorage
+// Save a new exchange request
 function saveRequest(request) {
-
-    const requests = getRequests();
-
-    // Prevent duplicate active requests
+    // Check duplicates again before saving
     if (isDuplicateRequest(
         request.senderId,
         request.receiverId,
@@ -53,6 +57,8 @@ function saveRequest(request) {
     )) {
         throw new Error("Duplicate exchange request.");
     }
+
+    const requests = getRequests();
 
     requests.push(request);
 
@@ -62,39 +68,27 @@ function saveRequest(request) {
     );
 }
 
-
-// Accept or reject incoming request
+// Accept or reject a pending request
 function updateRequestStatus(requestId, userId, status) {
-
     const requests = getRequests();
 
     const request = requests.find(
         item => item.id === requestId
     );
 
-    // Check request exists
-    if (!request) {
-        return false;
-    }
+    // Only receiver can accept or reject a pending request
+    if (!request ||
+        request.receiverId !== userId ||
+        request.status !== "Pending") {
 
-    // Only receiver can accept or reject
-    if (request.receiverId !== userId) {
-        return false;
-    }
-
-    // Only pending requests can be processed
-    if (request.status !== "Pending") {
         return false;
     }
 
     // Validate new status
-    if (status !== "Accepted" &&
-        status !== "Rejected") {
-
+    if (status !== "Accepted" && status !== "Rejected") {
         return false;
     }
 
-    // Update request status
     request.status = status;
 
     localStorage.setItem(
@@ -105,83 +99,60 @@ function updateRequestStatus(requestId, userId, status) {
     return true;
 }
 
-
-// Calculate learning session end time
+// Calculate session end time in milliseconds
 function getSessionEndTime(session) {
+    const duration = Number(session.duration);
+
+    if (![30, 60, 90, 120].includes(duration)) {
+        return NaN;
+    }
 
     const startTime = new Date(
         session.date + "T" + session.time
     );
 
-    const duration = Number(session.duration);
-
-    // Validate session duration
-    if (![30, 60, 90, 120].includes(duration)) {
-        return NaN;
-    }
-
+    // Each minute contains 60,000 milliseconds
     return startTime.getTime() + duration * 60000;
 }
 
-
-// Check whether exchange can be completed
+// Check whether an exchange can be completed
 function canCompleteExchange(requestId, userId) {
-
-    const requests = getRequests();
-
-    const request = requests.find(
+    const request = getRequests().find(
         item => item.id === requestId
     );
 
-    // Check request exists
-    if (!request) {
+    // Only learner can complete an accepted exchange
+    if (!request ||
+        request.senderId !== userId ||
+        request.status !== "Accepted") {
+
         return false;
     }
 
-    // Only learner can complete exchange
-    if (request.senderId !== userId) {
-        return false;
-    }
-
-    // Only accepted exchanges can be completed
-    if (request.status !== "Accepted") {
-        return false;
-    }
-
-    // Get learning sessions
-    const data = localStorage.getItem("learningSessions");
-
-    let sessions = [];
-
-    if (data !== null) {
-        sessions = JSON.parse(data);
-    }
-
-    // Get non-cancelled sessions for this exchange
-    const exchangeSessions = sessions.filter(session =>
-
-        session.exchangeRequestId === requestId &&
-
-        session.status !== "Cancelled"
+    const sessions = JSON.parse(
+        localStorage.getItem("learningSessions") || "[]"
     );
 
-    // At least one session must exist
+    // Ignore cancelled sessions
+    const exchangeSessions = sessions.filter(
+        session =>
+            session.exchangeRequestId === requestId &&
+            session.status !== "Cancelled"
+    );
+
+    // At least one non-cancelled session is required
     if (exchangeSessions.length === 0) {
         return false;
     }
 
-    // All non-cancelled sessions must have ended
-    const allSessionsEnded = exchangeSessions.every(
+    // All sessions must have ended
+    return exchangeSessions.every(
         session => getSessionEndTime(session) <= Date.now()
     );
-
-    return allSessionsEnded;
 }
 
-
-// Complete accepted exchange
+// Complete an accepted exchange
 function completeExchangeRequest(requestId, userId) {
-
     if (!canCompleteExchange(requestId, userId)) {
         return false;
     }
@@ -192,12 +163,9 @@ function completeExchangeRequest(requestId, userId) {
         item => item.id === requestId
     );
 
-    // Update exchange status
     request.status = "Completed";
-
     request.completedDate = new Date().toISOString();
 
-    // Save updated requests
     localStorage.setItem(
         "exchangeRequests",
         JSON.stringify(requests)
@@ -206,96 +174,13 @@ function completeExchangeRequest(requestId, userId) {
     return true;
 }
 
-
-// Cancel accepted exchange
-function cancelExchangeRequest(requestId, userId) {
-
-    const requests = getRequests();
-
-    // Find exchange request
-    const request = requests.find(
-        item => item.id === requestId
-    );
-
-    // Check request exists
-    if (!request) {
-        return false;
-    }
-
-    // Only learner or provider can cancel
-    if (request.senderId !== userId &&
-        request.receiverId !== userId) {
-
-        return false;
-    }
-
-    // Only accepted exchanges can be cancelled
-    if (request.status !== "Accepted") {
-        return false;
-    }
-
-    // Get learning sessions
-    const data = localStorage.getItem("learningSessions");
-
-    let sessions = [];
-
-    if (data !== null) {
-        sessions = JSON.parse(data);
-    }
-
-    const cancelledDate = new Date().toISOString();
-
-    // Cancel unfinished sessions for this exchange
-    const updatedSessions = sessions.map(session => {
-
-        if (session.exchangeRequestId === requestId &&
-            session.status === "Scheduled" &&
-            getSessionEndTime(session) > Date.now()) {
-
-            return {
-                ...session,
-                status: "Cancelled",
-                cancelledBy: userId,
-                cancelledDate: cancelledDate
-            };
-
-        } else {
-
-            return session;
-        }
-    });
-
-    // Update exchange status
-    request.status = "Cancelled";
-
-    request.cancelledBy = userId;
-
-    request.cancelledDate = cancelledDate;
-
-    // Save updated sessions
-    localStorage.setItem(
-        "learningSessions",
-        JSON.stringify(updatedSessions)
-    );
-
-    // Save updated requests
-    localStorage.setItem(
-        "exchangeRequests",
-        JSON.stringify(requests)
-    );
-
-    return true;
-}
-
-
-// Export functions
 export {
     getRequests,
+    getActiveRequest,
     isDuplicateRequest,
     saveRequest,
     updateRequestStatus,
     getSessionEndTime,
     canCompleteExchange,
-    completeExchangeRequest,
-    cancelExchangeRequest
+    completeExchangeRequest
 };
