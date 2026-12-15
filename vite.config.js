@@ -8,5 +8,5 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
-  base: "/unit-1-project"
+  base: "/unit-1-project/"
 });
