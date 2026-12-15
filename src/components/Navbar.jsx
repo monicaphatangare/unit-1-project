@@ -23,7 +23,7 @@ function Navbar({ user }) {
     // Clear login ID and return to Login page
     function handleLogout() {
         logoutUser();
-        window.location.replace("/login");
+        window.location.replace(import.meta.env.BASE_URL + "login");
     }
 
     return (
