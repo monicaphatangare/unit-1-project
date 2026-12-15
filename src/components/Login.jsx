@@ -86,7 +86,7 @@ function Login() {
                 loginUser(user.id);
 
                 // Reload application with logged-in user
-                window.location.replace("/discover");
+                window.location.replace(import.meta.env.BASE_URL + "discover");
             }
         } catch {
             setError("Unable to login. Please try again.");
